@@ -1,0 +1,32 @@
+{
+ "id": "./daftar.html",
+ "name": "دفتر امن",
+ "short_name": "دفتر امن",
+ "start_url": "./daftar.html",
+ "scope": "./daftar.html",
+ "display": "standalone",
+ "lang": "fa",
+ "dir": "rtl",
+ "background_color": "#0f766e",
+ "theme_color": "#0f766e",
+ "icons": [
+  {
+   "src": "daftar-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "daftar-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "daftar-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

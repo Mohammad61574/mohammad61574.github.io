@@ -1,0 +1,5 @@
+/* keeps every file on the phone; a changed build gets a new name and replaces the old copy */
+const CACHE='jabzar-ea263ca4b2',FILES=["./", "calc-192.png", "calc-512.png", "calc.html", "calc.webmanifest", "daftar-192.png", "daftar-512.png", "daftar.html", "daftar.webmanifest", "index.html", "jbig2.wasm", "jbig2_nowasm_fallback.js", "ketab-192.png", "ketab-512.png", "ketab.html", "ketab.webmanifest", "openjpeg.wasm", "openjpeg_nowasm_fallback.js", "pdf.js", "pdf.worker.js", "qcms_bg.wasm", "varagh-192.png", "varagh-512.png", "varagh.html", "varagh.webmanifest"];
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('jabzar-')&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;e.respondWith(caches.open(CACHE).then(async c=>(await c.match(r,{ignoreSearch:true}))||fetch(r)))});

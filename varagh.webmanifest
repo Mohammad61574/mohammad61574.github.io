@@ -1,0 +1,32 @@
+{
+ "id": "./varagh.html",
+ "name": "ورق‌خوان",
+ "short_name": "ورق‌خوان",
+ "start_url": "./varagh.html",
+ "scope": "./varagh.html",
+ "display": "standalone",
+ "lang": "fa",
+ "dir": "rtl",
+ "background_color": "#2f5bd0",
+ "theme_color": "#2f5bd0",
+ "icons": [
+  {
+   "src": "varagh-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "varagh-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "varagh-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
