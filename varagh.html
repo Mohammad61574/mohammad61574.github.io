@@ -1,0 +1,174 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self' blob:; connect-src 'self' blob: data:; base-uri 'none'; form-action 'none'; font-src data: blob:"><title>ورق‌خوان</title><link rel="manifest" href="varagh.webmanifest"><link rel="icon" href="varagh-192.png"><meta name="theme-color" content="#2f5bd0"><style>:root{color-scheme:light}body{margin:0}[hidden]{display:none!important}</style></head><body>
+<style>
+/* full-height reader: a shelf of kept books, or one page per screen turned sideways */
+:root{--bg:#e6e9ee;--bar:#fff;--ink:#1d2633;--mut:#5d6878;--line:#cfd5de;--acc:#2f5bd0;--on:#fff;--font:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1218;--bar:#18202b;--ink:#e5eaf2;--mut:#93a0b3;--line:#2c3746;--acc:#7ea2ff;--on:#0b1430;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0e1218;--bar:#18202b;--ink:#e5eaf2;--mut:#93a0b3;--line:#2c3746;--acc:#7ea2ff;--on:#0b1430;color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--font);overflow:hidden}
+#app{height:100%;display:flex;flex-direction:column;position:relative}
+.bar{display:flex;gap:6px;align-items:center;background:var(--bar);padding-block:8px;padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
+button,.open{font:inherit;min-height:44px;min-width:44px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bar);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.open{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:700;position:relative;overflow:hidden}
+.open input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}.open:focus-within,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.4}button[aria-pressed=true]{background:var(--ink);color:var(--bar)}
+#name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:var(--mut)}
+#view{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior:contain;scrollbar-width:none}
+#view::-webkit-scrollbar{display:none}#view.zoomed{overflow-x:hidden}
+.slide{flex:0 0 100%;height:100%;display:flex;overflow:hidden;scroll-snap-align:start;scroll-snap-stop:always;direction:ltr}.zoomed .slide{overflow:auto}
+.pg{margin:auto;flex:none;background:#fff;position:relative;box-shadow:0 1px 6px #0004}.pg canvas{display:block;width:100%;height:100%}
+.night .pg{filter:invert(.92) hue-rotate(180deg)}
+.turn-l .pg{animation:l .2s ease-out}.turn-r .pg{animation:r .2s ease-out}@keyframes l{from{transform:translateX(-40px);opacity:.4}}@keyframes r{from{transform:translateX(40px);opacity:.4}}
+@media(prefers-reduced-motion:reduce){.slide .pg{animation:none!important}}
+#shelf{flex:1;min-height:0;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px}#shelf h1{font-size:26px;margin:0}#shelf p{color:var(--mut);margin:0;font-size:13px}#shelf .open{flex:none;min-height:52px}
+#books{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}#books li{display:flex;gap:8px}
+#books .go{flex:1;min-width:0;display:flex;flex-direction:column;align-items:stretch;text-align:start;gap:4px;padding:10px 12px}#books b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#books span{font-size:12px;color:var(--mut)}
+#books progress{width:100%;height:5px;accent-color:var(--acc)}#books .rm{flex:none;font-size:13px;color:var(--mut);width:72px}
+#msg{position:absolute;bottom:68px;left:12px;right:12px;z-index:2;text-align:center;font-size:13px;background:var(--bar);color:var(--acc);border:1px solid var(--line);border-radius:10px;padding:6px 12px;pointer-events:none}#msg:empty{display:none}
+#lock{display:flex;gap:6px;background:var(--bar);padding:8px 16px}#lock input,#num{font:inherit;border:1px solid var(--line);border-radius:10px;background:var(--bar);color:var(--ink);padding:6px;min-height:44px}
+#lock input{flex:1;min-width:0}#num{width:48px;text-align:center}
+#dir{font-size:13px;white-space:nowrap}
+#nav{justify-content:center;direction:ltr;gap:4px}#nav button{min-width:36px;padding:4px 6px}#total{min-width:36px;white-space:nowrap;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+</style>
+<div id="app" dir="rtl" lang="fa">
+<header class="bar">
+ <button id="home">کتاب‌ها</button>
+ <span id="name" dir="auto"></span>
+ <button id="dir" hidden></button>
+ <button id="night" aria-pressed="false">شب</button>
+</header>
+<div id="msg" role="status"></div>
+<form id="lock" hidden><input id="pw" type="password" placeholder="گذرواژهٔ فایل" aria-label="گذرواژهٔ فایل"><button>باز کن</button></form>
+<section id="shelf">
+ <h1>ورق‌خوان</h1>
+ <label class="open">افزودن کتاب PDF<input id="file" type="file" aria-label="انتخاب فایل PDF"></label>
+ <p>هر کتاب یک بار اضافه می‌شود و داخل همین برنامه روی گوشی می‌ماند. فایل جایی فرستاده نمی‌شود.</p>
+ <ul id="books"></ul>
+</section>
+<main id="view" hidden></main>
+<footer id="nav" class="bar" hidden>
+ <button id="out" aria-label="کوچک‌تر" disabled>−</button><button id="fit" disabled>اندازه</button><button id="in" aria-label="بزرگ‌تر" disabled>+</button>
+ <button id="left" disabled>‹</button>
+ <input id="num" inputmode="numeric" aria-label="شمارهٔ صفحه" disabled><span id="total"></span>
+ <button id="right" disabled>›</button>
+</footer>
+</div>
+<script type="module">
+const $=i=>document.getElementById(i),view=$('view'),say=m=>$('msg').textContent=m;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let lib=null,task=null,doc=null,pages=[],zoom=1,cur=1,key='',busy=false,gen=0,answer=null,width=0,height=0,rtl=true,book=null;
+const controls=['out','fit','in','left','num','right'];
+const fa=n=>n.toLocaleString('fa-IR');
+let books=[];try{const b=JSON.parse(store.get('varagh-books'));if(Array.isArray(b))books=b}catch(e){}
+const saveBooks=()=>store.set('varagh-books',JSON.stringify(books));
+/* the files themselves are kept in this app's own storage, so a book is chosen only once */
+let dbp;
+function db(){return dbp||(dbp=new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error('timeout')),5000),r=indexedDB.open('varagh',1);r.onupgradeneeded=()=>r.result.createObjectStore('files');r.onsuccess=()=>{clearTimeout(t);res(r.result)};r.onerror=()=>{clearTimeout(t);rej(r.error)}}).catch(e=>{dbp=null;throw e}))}
+async function idb(mode,fn){const d=await db();return new Promise((res,rej)=>{const t=d.transaction('files',mode),q=fn(t.objectStore('files'));t.oncomplete=()=>res(q&&q.result);t.onerror=t.onabort=()=>rej(t.error)})}
+async function library(){if(lib)return lib;const m=await import(new URL('pdf.js',document.baseURI).href);m.GlobalWorkerOptions.workerSrc=new URL('pdf.worker.js',document.baseURI).href;return lib=m}
+/* a page fits the whole screen at zoom 1 */
+const baseWidth=p=>Math.max(150,Math.min(width-12,(height-12)/p.ratio));
+function size(p){const w=baseWidth(p)*zoom;p.el.style.width=w+'px';p.el.style.height=w*p.ratio+'px'}
+const stamp=()=>`${zoom}@${width}x${height}`;
+function drop(p){p.job?.cancel();p.job=null;if(p.canvas){p.canvas.width=p.canvas.height=0;p.canvas.remove();p.canvas=null}p.done=''}
+/* draw the open page first, then its neighbours; free the rest */
+async function pump(){if(busy||!doc)return;busy=true;const g=gen;
+ try{for(;;){if(g!==gen)break;
+  const z=stamp(),p=[cur,cur+1,cur-1].map(n=>pages[n-1]).find(p=>p&&p.done!==z&&!p.failed);if(!p)break;
+  try{const page=await doc.getPage(p.n);if(g!==gen)break;const one=page.getViewport({scale:1}),ratio=one.height/one.width;
+   if(Math.abs(ratio-p.ratio)>.001){p.ratio=ratio;size(p)}
+   const w=baseWidth(p)*zoom,vp=page.getViewport({scale:w/one.width});
+   const os=Math.min(devicePixelRatio||1,2,Math.sqrt(4e6/(vp.width*vp.height)));
+   const c=document.createElement('canvas');c.width=Math.floor(vp.width*os);c.height=Math.floor(vp.height*os);
+   p.job=page.render({canvas:c,viewport:vp,transform:[os,0,0,os,0,0]});await p.job.promise;p.job=null;
+   if(g!==gen||z!==stamp()||Math.abs(p.n-cur)>2){c.width=c.height=0;continue}
+   if(p.canvas){p.canvas.width=0;p.canvas.remove()}p.canvas=c;p.el.append(c);p.done=z;page.cleanup()
+  }catch(e){p.job=null;if(e?.name!=='RenderingCancelledException'&&g===gen){p.failed=true;say(`صفحهٔ ${fa(p.n)} نمایش داده نشد.`)}}
+ }}finally{busy=false;if(g!==gen&&doc)pump()}}
+function arrows(){const l=rtl?cur>=pages.length:cur<=1,r=rtl?cur<=1:cur>=pages.length;$('left').disabled=l;$('right').disabled=r;
+ $('left').setAttribute('aria-label',rtl?'صفحهٔ بعد':'صفحهٔ قبل');$('right').setAttribute('aria-label',rtl?'صفحهٔ قبل':'صفحهٔ بعد')}
+function turned(n){cur=n;if(document.activeElement!==$('num'))$('num').value=cur;arrows();
+ for(const p of pages)if(Math.abs(p.n-cur)>2&&(p.canvas||p.job))drop(p);
+ if(key)store.set(key,cur);if(book){book.page=cur;saveBooks()}pump()}
+const place=()=>view.scrollTo({left:(rtl?-1:1)*(cur-1)*view.clientWidth,behavior:'instant'});
+function go(n){if(!doc)return;n=Math.min(Math.max(1,n|0),pages.length);const step=n-cur;turned(n);place();
+ const el=pages[n-1].el.parentElement;el.scrollTo(0,0);el.classList.remove('turn-l','turn-r');if(step){void el.offsetWidth;el.classList.add((step>0)===rtl?'turn-l':'turn-r')}}
+function relayout(z){if(!doc)return;zoom=Math.min(4,Math.max(1,z));width=view.clientWidth;height=view.clientHeight;
+ view.classList.toggle('zoomed',zoom>1);for(const p of pages){p.job?.cancel();p.failed=false;size(p)}place();
+ const el=pages[cur-1].el.parentElement;el.scrollTo((el.scrollWidth-el.clientWidth)/2,0);$('out').disabled=zoom<=1;$('in').disabled=zoom>=4;pump()}
+function direction(v){rtl=v;view.dir=v?'rtl':'ltr';$('dir').textContent=v?'ورق ← فارسی':'ورق → لاتین';$('dir').setAttribute('aria-label',v?'ورق زدن راست به چپ':'ورق زدن چپ به راست')}
+/* mostly Latin text turns left-to-right; Persian, Arabic and scanned pages turn right-to-left */
+async function guess(d){let ar=0,latin=0;try{for(let i=1;i<=Math.min(6,d.numPages)&&ar+latin<400;i++){const t=(await(await d.getPage(i)).getTextContent()).items.map(x=>x.str).join('');
+ ar+=(t.match(/[\u0600-\u06ff\ufb50-\ufefc]/g)||[]).length;latin+=(t.match(/[A-Za-z]/g)||[]).length}}catch(e){}return !(latin>40&&ar<latin*.3)}
+function showShelf(){$('view').hidden=$('nav').hidden=$('dir').hidden=true;$('shelf').hidden=false;$('name').textContent='';$('home').hidden=true;
+ const l=$('books');l.textContent='';
+ for(const b of books){const li=document.createElement('li');li.innerHTML='<button class="go"><b dir="auto"></b><span></span><progress></progress></button><button class="rm">حذف</button>';
+  li.querySelector('b').textContent=b.name.replace(/\.pdf$/i,'');li.querySelector('span').textContent=`صفحهٔ ${fa(b.page||1)} از ${fa(b.pages)}`+(b.stored?'':' · نیاز به انتخاب دوباره');
+  const pr=li.querySelector('progress');pr.max=b.pages;pr.value=b.page||1;li.querySelector('.go').onclick=()=>openBook(b);
+  const rm=li.querySelector('.rm');let armed=false,t;rm.onclick=async()=>{if(!armed){armed=true;rm.textContent='تأیید حذف';t=setTimeout(()=>{armed=false;rm.textContent='حذف'},5000);return say('کتاب از ورق‌خوان پاک می‌شود. فایل اصلی گوشی دست نمی‌خورد.')}
+   clearTimeout(t);books=books.filter(x=>x!==b);saveBooks();try{localStorage.removeItem('varagh:'+b.id)}catch(e){}try{await idb('readwrite',s=>s.delete(b.id))}catch(e){}showShelf();say('حذف شد.')};
+  l.append(li)}}
+function showReader(){$('shelf').hidden=true;$('view').hidden=$('nav').hidden=$('dir').hidden=$('home').hidden=false}
+async function openBook(b){const mine=++opening;say('در حال باز کردن…');let f;try{f=await idb('readonly',s=>s.get(b.id))}catch(e){}
+ if(mine!==opening)return;if(!f){b.stored=false;saveBooks();showShelf();return say('این کتاب در برنامه نمانده است. با «افزودن کتاب» همان فایل را دوباره انتخاب کن تا از همان صفحه ادامه دهی.')}
+ open(f,b.name,b)}
+async function reset(){gen++;for(const p of pages)drop(p);pages=[];doc=null;key='';book=null;answer=null;$('lock').hidden=true;
+ view.textContent='';view.classList.remove('zoomed');$('total').textContent=$('num').value='';for(const i of controls)$(i).disabled=true;const t=task;task=null;if(t)await t.destroy().catch(()=>{})}
+let opening=0;
+const WAIT=20000;let inline=false;
+async function load(file,mine,keep){const url=new URL('pdf.worker.js',document.baseURI).href;
+ for(;;){let stage='خواندن فایل از گوشی';
+  try{const data=new Uint8Array(await file.arrayBuffer());
+   if(!data.length)throw new Error('empty file');
+   if(keep)keep.blob=new Blob([data],{type:'application/pdf'});
+   stage='آماده کردن PDF‌خوان';const pdfjs=await library();if(inline&&!globalThis.pdfjsWorker)globalThis.pdfjsWorker=await import(url);if(mine!==opening)return null;
+   stage='باز کردن PDF';const t=task=pdfjs.getDocument({data,wasmUrl:new URL('./',document.baseURI).href});
+   let timer,fail;const silent=new Promise((_,no)=>{fail=no});if(!inline)timer=setTimeout(()=>fail(new Error('worker timeout')),WAIT);
+   t.onPassword=(cb,why)=>{clearTimeout(timer);answer=cb;$('lock').hidden=false;$('pw').value='';say(why===2?'گذرواژه درست نبود.':'این فایل گذرواژه دارد.')};
+   try{return await Promise.race([t.promise,silent])}finally{clearTimeout(timer)}
+  }catch(e){if(mine!==opening)return null;
+   if(!inline&&stage==='باز کردن PDF'&&e?.name!=='InvalidPDFException'){inline=true;task?.destroy().catch(()=>{});task=null;say('راه دوم را امتحان می‌کنم…');continue}
+   e.stage=stage;throw e}}}
+async function open(file,name,known){const mine=++opening;await reset();showShelf();$('home').hidden=false;$('name').textContent=name;say('در حال باز کردن…');
+ try{const keep=known?null:{},d=await load(file,mine,keep);if(!d||mine!==opening)return;const first=await d.getPage(1),v=first.getViewport({scale:1});
+  const id=known?known.id:(d.fingerprints?.[0]||name+file.size);let b=known||books.find(x=>x.id===id);const dirGuess=b?b.rtl!==false:await guess(d);if(mine!==opening)return;
+  if(!b){b={id,name,rtl:dirGuess,page:1,stored:false};}
+  b.pages=d.numPages;books=[b,...books.filter(x=>x.id!==id)];
+  doc=d;gen++;zoom=1;$('lock').hidden=true;say('');book=b;showReader();direction(b.rtl!==false);
+  const frag=document.createDocumentFragment();pages=Array.from({length:d.numPages},(_,i)=>{const slide=document.createElement('div'),el=document.createElement('div');slide.className='slide';el.className='pg';el.dataset.i=i;slide.append(el);frag.append(slide);return{n:i+1,el,ratio:v.height/v.width,done:''}});
+  view.append(frag);width=view.clientWidth;height=view.clientHeight;pages.forEach(size);
+  for(const i of controls)$(i).disabled=false;$('out').disabled=true;$('total').textContent='/ '+d.numPages;
+  key='varagh:'+id;const last=Math.min(Math.max(1,+store.get(key)||1),d.numPages);cur=last;go(last);store.set('varagh-last',id);
+  if(keep){try{navigator.storage?.persist?.().catch(()=>{});await idb('readwrite',s=>s.put(keep.blob,id));b.stored=true}catch(e){b.stored=false}
+   keep.blob=null;if(!saveBooksOk()||!b.stored){if(mine===opening)say('کتاب باز شد، ولی در برنامه نماند. دفعهٔ بعد دوباره انتخابش کن.')}else if(mine===opening)say('کتاب در برنامه نگه داشته شد.')}
+  else if(last>1)say('از همان صفحهٔ قبلی ادامه می‌دهی.');
+  saveBooks();setTimeout(()=>{if(mine===opening&&!/نماند/.test($('msg').textContent))say('')},2500)
+ }catch(e){if(mine!==opening)return;await reset();showShelf();console.warn(e);
+  say(e?.name==='InvalidPDFException'?'این فایل PDF سالمی نیست.':`باز نشد. مرحله: ${e?.stage||'نمایش'}. خطا: \u2066${e?.name}: ${String(e?.message).slice(0,120)}\u2069`)}}
+const saveBooksOk=()=>{saveBooks();return store.get('varagh-books')===JSON.stringify(books)};
+$('file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)open(f,f.name)};
+$('lock').onsubmit=e=>{e.preventDefault();if(answer){$('lock').hidden=true;answer($('pw').value)}};
+let waiting=false;view.addEventListener('scroll',()=>{if(waiting)return;waiting=true;requestAnimationFrame(()=>{waiting=false;
+ if(!doc||view.hidden||view.clientWidth!==width)return;const n=Math.min(pages.length,Math.round(Math.abs(view.scrollLeft)/width)+1);if(n!==cur)turned(n)})},{passive:true});
+/* tapping near an edge also turns the page */
+view.onclick=e=>{if(zoom>1)return;const r=view.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;if(x<.25)$('left').click();else if(x>.75)$('right').click()};
+$('in').onclick=()=>relayout(zoom*1.4);$('out').onclick=()=>relayout(zoom/1.4);$('fit').onclick=()=>relayout(1);
+$('left').onclick=()=>go(cur+(rtl?1:-1));$('right').onclick=()=>go(cur+(rtl?-1:1));
+$('dir').onclick=()=>{direction(!rtl);if(book){book.rtl=rtl;saveBooks()}arrows();place()};
+$('home').onclick=()=>{++opening;reset();store.set('varagh-last','');say('');showShelf()};
+const digits=s=>s.replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632);
+$('num').onchange=()=>{const n=parseInt(digits($('num').value),10);$('num').blur();n?go(n):track()};
+$('num').onfocus=()=>$('num').select();$('num').onkeydown=e=>{if(e.key==='Enter')$('num').onchange()};
+const night=v=>{$('night').setAttribute('aria-pressed',v);view.classList.toggle('night',v);store.set('varagh-night',v?'1':'0')};
+$('night').onclick=()=>night($('night').getAttribute('aria-pressed')!=='true');night(store.get('varagh-night')==='1');
+new ResizeObserver(()=>{if(doc&&!view.hidden&&view.clientWidth&&(view.clientWidth!==width||view.clientHeight!==height))relayout(zoom)}).observe(view);
+/* open straight to the book that was being read */
+showShelf();const lastBook=books.find(b=>b.id===store.get('varagh-last'));if(lastBook)openBook(lastBook);
+</script>
+<style>#pwa-box{position:fixed;z-index:50;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 8px);display:flex;gap:8px;justify-content:center;direction:rtl}
+#pwa-box button{font:600 15px system-ui,Tahoma,sans-serif;min-height:46px;padding:8px 18px;border-radius:999px;border:2px solid #fff;background:#111827;color:#fff;box-shadow:0 6px 18px #0007}</style>
+<div id="pwa-box" hidden><button id="pwa-yes">نصب روی گوشی</button><button id="pwa-no">بعداً</button></div>
+<script>(()=>{const box=document.getElementById('pwa-box');let ask=null;if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+let hide=0;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;box.hidden=false;clearTimeout(hide);hide=setTimeout(()=>{box.hidden=true},15000)});
+document.getElementById('pwa-yes').onclick=()=>{box.hidden=true;if(ask){ask.prompt();ask=null}};document.getElementById('pwa-no').onclick=()=>{box.hidden=true};
+addEventListener('appinstalled',()=>{box.hidden=true})})();</script>
+</body></html>

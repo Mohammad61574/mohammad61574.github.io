@@ -1,0 +1,250 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'"><title>دفتر امن</title><link rel="manifest" href="daftar.webmanifest"><link rel="icon" href="daftar-192.png"><meta name="theme-color" content="#0f766e"><style>:root{color-scheme:light}body{margin:0}[hidden]{display:none!important}</style></head><body>
+<style>
+/* single column: gate, then list, then editor; the backup state stays under the header */
+:root{--bg:#f1f4f2;--card:#fff;--ink:#16302b;--mut:#5c7069;--line:#d3ddd8;--acc:#0f766e;--on:#fff;--warn:#9a4d00;--font:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1716;--card:#182422;--ink:#e4efeb;--mut:#92a8a1;--line:#2b3c38;--acc:#4fc3b5;--on:#06201c;--warn:#ffb866;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1716;--card:#182422;--ink:#e4efeb;--mut:#92a8a1;--line:#2b3c38;--acc:#4fc3b5;--on:#06201c;--warn:#ffb866;color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 var(--font)}
+#app{max-width:600px;margin:auto;min-height:100%;display:flex;flex-direction:column;gap:12px;padding-block:14px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+section{display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
+h1{font-size:24px;margin:0}h2{font-size:18px;margin:0}p{margin:0}.mut{color:var(--mut);font-size:14px}.warn{color:var(--warn);font-size:14px}
+button,.file{font:inherit;font-size:15px;min-height:46px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer;text-align:center}
+button.main{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:700}
+button:disabled{opacity:.5}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,textarea{font:inherit;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+#list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+#list button{width:100%;text-align:start;display:flex;flex-direction:column}
+#list b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#list span{font-size:12px;color:var(--mut)}
+#text{flex:1;min-height:300px;resize:none;line-height:1.9}
+#box{height:150px;direction:ltr;font:12px/1.5 monospace;word-break:break-all}
+details{display:flex;flex-direction:column}summary{cursor:pointer;min-height:44px;padding:8px 0;color:var(--mut)}details>*:not(summary){margin-top:12px}details>button{width:100%}
+#dlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}#dlist:empty{display:none}#dlist li{display:flex;gap:8px}#dlist button{display:flex;flex-direction:column;justify-content:center;flex:1;min-width:0}#dlist button.rm{flex:0 0 84px;color:var(--warn)}#dlist span{font-size:12px;color:var(--mut);word-break:break-all}
+#msg{position:sticky;bottom:0;background:var(--bg);min-height:26px;font-size:14px;text-align:center;color:var(--acc)}
+</style>
+<div id="app" dir="rtl" lang="fa">
+<section id="gate">
+ <h1>دفتر امن</h1>
+ <p id="gtext" class="mut"></p>
+ <input id="pw" type="password" autocomplete="off" placeholder="گذرواژه" aria-label="گذرواژه">
+ <input id="pw2" type="password" autocomplete="off" placeholder="تکرار گذرواژه" aria-label="تکرار گذرواژه">
+ <button id="enter" class="main"></button>
+ <p id="forget" class="warn">گذرواژهٔ فراموش‌شده قابل بازیابی نیست. بدون آن یادداشت‌ها باز نمی‌شوند.</p>
+ <button id="gimport">بازیابی از پشتیبان</button>
+</section>
+<section id="home" hidden>
+ <div class="row"><button id="new" class="main">یادداشت تازه</button><button id="lock">قفل کردن</button></div>
+ <p id="state" class="mut"></p>
+ <div class="row"><button id="bk">پشتیبان برای Drive</button><button id="rs">بازیابی و حذف پشتیبان</button></div>
+ <input id="q" type="search" placeholder="جست‌وجو در یادداشت‌ها" aria-label="جست‌وجو">
+ <ul id="list"></ul>
+</section>
+<section id="edit" hidden>
+ <div class="row"><button id="back" class="main">برگشت</button><button id="del">حذف یادداشت</button></div>
+ <textarea id="text" dir="auto" placeholder="بنویس…" aria-label="متن یادداشت"></textarea>
+ <p id="saved" class="mut"></p>
+</section>
+<section id="backup" hidden>
+ <h2>پشتیبان رمزشده</h2>
+ <p class="mut">پشتیبان با گذرواژهٔ دفترت رمز شده است. گذرواژه به Drive فرستاده نمی‌شود.</p>
+ <button id="dsave" class="main" hidden>ذخیره در Google Drive</button>
+ <details id="bman" open><summary>راه‌های دستی</summary>
+  <button id="save">ذخیرهٔ فایل پشتیبان</button>
+  <p class="mut">بعد برنامهٔ Google Drive را باز کن، «+» و «بارگذاری» را بزن و فایل daftar-backup را انتخاب کن.</p>
+  <button id="copy">کپی متن رمزشده</button>
+  <p class="mut">متن را در یک سند تازهٔ Google Docs با نام daftar-backup جای‌گذاری کن. اگر کپی نشد، در کادر زیر «انتخاب همه» و «کپی» را بزن.</p>
+  <textarea id="box" readonly inputmode="none" aria-label="متن رمزشده"></textarea>
+  <button id="done">پشتیبان را در Drive گذاشتم</button>
+ </details>
+ <button class="home">برگشت</button>
+</section>
+<section id="restore" hidden>
+ <h2 id="rtitle">بازیابی از پشتیبان</h2>
+ <input id="rpw" type="password" autocomplete="off" placeholder="گذرواژهٔ همان پشتیبان" aria-label="گذرواژهٔ پشتیبان">
+ <button id="dfind" class="main" hidden>نمایش پشتیبان‌های Drive</button>
+ <ul id="dlist"></ul>
+ <details id="rman" open><summary>از فایل یا متن</summary>
+  <p class="mut">فایل پشتیبان را انتخاب کن (از Drive یا پوشهٔ دانلود)، یا متن رمزشده را جای‌گذاری کن.</p>
+  <input id="file" type="file" aria-label="فایل پشتیبان">
+  <textarea id="paste" dir="ltr" rows="5" placeholder="DAFTAR1.…" aria-label="متن رمزشده"></textarea>
+  <button id="do" class="main">بازیابی</button>
+ </details>
+ <button id="cancel">برگشت</button>
+</section>
+<div id="msg" role="status"></div>
+</div>
+<script>
+"use strict";
+const $=i=>document.getElementById(i),KEY='daftar-vault',META='daftar-backed',ITER=600000,IDLE=5*60*1000;
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return localStorage.getItem(k)===v}catch(e){return false}}};
+const enc=new TextEncoder(),dec=new TextDecoder();
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const unb=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n)),id=()=>b64(rnd(12));
+/* ---- encryption: PBKDF2-SHA256 then AES-256-GCM; the header is authenticated too ---- */
+async function derive(pw,salt,iter){const base=await crypto.subtle.importKey('raw',enc.encode(pw.normalize('NFC')),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:iter},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function seal(v,notes){const iv=rnd(12),head=`DAFTAR1.${v.iter}.${b64(v.salt)}`;
+ const c=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode(head)},v.key,enc.encode(JSON.stringify({notes})));
+ return `${head}.${b64(iv)}.${b64(new Uint8Array(c))}`}
+async function open_(text,pw){const p=text.replace(/\s+/g,'').split('.');const iter=Number(p[1]);
+ if(p.length!==5||p[0]!=='DAFTAR1'||!(iter>=100000&&iter<=3000000))throw new Error('format');
+ let salt,iv,data;try{salt=unb(p[2]);iv=unb(p[3]);data=unb(p[4])}catch(e){throw new Error('format')}
+ const key=await derive(pw,salt,iter);let plain;
+ try{plain=await crypto.subtle.decrypt({name:'AES-GCM',iv,additionalData:enc.encode(p.slice(0,3).join('.'))},key,data)}catch(e){throw new Error('password')}
+ return {vault:{key,salt,iter},notes:JSON.parse(dec.decode(plain)).notes}}
+/* ---- merge: never silently drop an edit ---- */
+function merge(mine,theirs){const map=new Map(mine.map(n=>[n.id,n]));let added=0,conflicts=0;
+ const union=(a,b,...x)=>[...new Set([...a,...b,...x])].slice(-300);
+ for(const t of theirs){const m=map.get(t.id);
+  if(!m){map.set(t.id,t);if(!t.deleted)added++;continue}
+  if(m.rev===t.rev||m.hist.includes(t.rev))continue;
+  if(t.hist.includes(m.rev)){map.set(t.id,t);added++;continue}
+  if(m.deleted||t.deleted||m.text===t.text){const keep=m.deleted&&!t.deleted?t:m,other=keep===m?t:m;
+   map.set(t.id,{...keep,hist:union(keep.hist,other.hist,other.rev)});if(keep===t)added++;continue}
+  map.set(m.id,{...m,hist:union(m.hist,t.hist,t.rev)});
+  const copy={id:id(),rev:id(),hist:[],updated:t.updated,deleted:false,text:'(نسخهٔ دیگر) '+t.text};map.set(copy.id,copy);conflicts++}
+ return {notes:[...map.values()],added,conflicts}}
+/* ---- state ---- */
+let vault=null,notes=[],cur=null,fresh=true,chain=Promise.resolve(),idleAt=Date.now(),delArm=0,epoch=0,changes=0,sealedAt=0,visit=0;
+const say=m=>$('msg').textContent=m;
+const show=s=>{for(const e of document.querySelectorAll('section'))e.hidden=e.id!==s};
+function persist(){const v=vault,snap=JSON.parse(JSON.stringify(notes));
+ return chain=chain.then(async()=>{const ok=ls.set(KEY,await seal(v,snap));
+  $('saved').textContent=ok?'ذخیره شد (رمزشده)':'';if(!ok)say('ذخیره روی گوشی ممکن نشد. همین حالا پشتیبان بگیر.');return ok}).catch(()=>{say('ذخیره ناموفق بود. پشتیبان بگیر.');return false})}
+const dirty=()=>{changes++;ls.set(META,'0');return persist()};
+function gate(){const has=!!ls.get(KEY);show('gate');$('pw').value=$('pw2').value='';$('pw2').hidden=has;$('forget').hidden=has;
+ $('gtext').textContent=has?'برای باز کردن دفتر، گذرواژه‌ات را بنویس.':'یک گذرواژه با دست‌کم ۸ نویسه بساز. یادداشت‌ها فقط با آن باز می‌شوند. اگر از قبل پشتیبان داری، «بازیابی از پشتیبان» را بزن.';
+ $('enter').textContent=has?'باز کردن':'ساختن دفتر'}
+function lock(m){epoch++;vault=null;notes=[];cur=null;for(const i of ['text','box','paste','rpw','q','file'])$(i).value='';$('list').textContent=$('dlist').textContent='';gate();say(m||'')}
+const title=n=>(n.text.trim().split('\n')[0]||'یادداشت خالی').slice(0,80);
+function home(){cur=null;show('home');const q=$('q').value.trim(),l=$('list');l.textContent='';
+ const live=notes.filter(n=>!n.deleted),found=live.filter(n=>n.text.includes(q)).sort((a,b)=>b.updated-a.updated);
+ for(const n of found){const li=document.createElement('li'),b=document.createElement('button'),t=document.createElement('b'),d=document.createElement('span');
+  t.textContent=title(n);t.dir='auto';d.textContent=new Date(n.updated).toLocaleString('fa-IR',{dateStyle:'medium',timeStyle:'short'});b.append(t,d);b.onclick=()=>openNote(n);li.append(b);l.append(li)}
+ if(!found.length){const li=document.createElement('li');li.className='mut';li.textContent=live.length?'چیزی پیدا نشد.':'هنوز یادداشتی نداری. «یادداشت تازه» را بزن.';l.append(li)}
+ const ok=ls.get(META)==='1';$('state').className=ok||!notes.length?'mut':'warn';
+ $('state').textContent=!notes.length?'':ok?'آخرین تغییرها پشتیبان دارند.':'تغییرهایی داری که هنوز در Drive پشتیبان ندارند.'}
+function openNote(n){cur=n;fresh=true;delArm=0;$('del').textContent='حذف یادداشت';$('text').value=n.text;$('saved').textContent='';show('edit');say('')}
+function bump(n){if(fresh){if(n.rev)n.hist=[...n.hist,n.rev].slice(-300);n.rev=id();fresh=false}n.updated=Date.now()}
+$('new').onclick=()=>{openNote({id:id(),rev:'',hist:[],text:'',updated:Date.now(),deleted:false});$('text').focus()};
+$('text').oninput=()=>{if(!cur)return;if(!notes.includes(cur))notes.push(cur);bump(cur);cur.text=$('text').value;$('saved').textContent='در حال ذخیره…';dirty()};
+$('back').onclick=()=>{say('');home()};
+$('del').onclick=()=>{if(!notes.includes(cur))return home();
+ if(Date.now()-delArm>4000){delArm=Date.now();$('del').textContent='برای حذف دوباره بزن';return}
+ bump(cur);cur.deleted=true;cur.text='';dirty();home();say('حذف شد.')};
+$('q').oninput=home;$('lock').onclick=()=>lock('قفل شد.');
+let busy=false;
+async function guard(btn,fn){if(busy)return;busy=true;btn.disabled=true;say('چند لحظه صبر کن…');try{await fn()}catch(e){say(e.message==='password'?'گذرواژه درست نیست، یا متن آسیب دیده است.':e.message==='format'?'این پشتیبانِ دفتر امن نیست یا ناقص کپی شده است.':'خطایی رخ داد. دوباره امتحان کن.')}finally{busy=false;btn.disabled=false}}
+$('enter').onclick=()=>guard($('enter'),async()=>{const pw=$('pw').value,stored=ls.get(KEY);
+ if(stored){const r=await open_(stored,pw);vault=r.vault;notes=r.notes}
+ else{if([...pw].length<8)return say('گذرواژه باید دست‌کم ۸ نویسه باشد.');if(pw!==$('pw2').value)return say('دو گذرواژه یکی نیستند.');
+  const salt=rnd(16);vault={salt,iter:ITER,key:await derive(pw,salt,ITER)};notes=[];if(!await persist()){vault=null;return say('این مرورگر اجازهٔ ذخیره نمی‌دهد. صفحه را در برنامه یا مرورگر دیگری باز کن.')}}
+ $('pw').value=$('pw2').value='';idleAt=Date.now();say('');home()});
+for(const i of ['pw','pw2'])$(i).onkeydown=e=>{if(e.key==='Enter')$('enter').click()};
+/* ---- backup ---- */
+let dl=null;(async()=>{try{if(window.claude)dl=await window.claude.use('downloads')}catch(e){}})();
+$('bk').onclick=()=>guard($('bk'),async()=>{const e=epoch;await chain;const n=changes,t=await seal(vault,notes);sealedAt=n;if(e!==epoch)return;$('box').value=t;show('backup');say('')});
+$('save').onclick=async()=>{const name='daftar-backup-'+new Date().toISOString().slice(0,10)+'.txt',data=$('box').value;
+ try{if(dl)await dl.save({filename:name,data});
+  else{if(window.claude)throw 0;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/plain'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+  say('اگر فایل در دانلودها هست، آن را در Drive بارگذاری کن.')}catch(e){say('ذخیرهٔ فایل انجام نشد. از «کپی متن رمزشده» استفاده کن.')}};
+$('copy').onclick=async()=>{const a=$('box');let ok=false;try{await navigator.clipboard.writeText(a.value);ok=true}catch(e){a.focus();a.select();try{ok=document.execCommand('copy')}catch(x){}}a.focus();a.select();say(ok?'کپی شد. حالا در Google Docs جای‌گذاری کن.':'کپی خودکار نشد. «انتخاب همه» و «کپی» را بزن.')};
+$('done').onclick=()=>{ls.set(META,'1');home();say('ثبت شد.')};
+for(const b of document.querySelectorAll('.home'))b.onclick=()=>{say('');home()};
+/* ---- restore ---- */
+const toRestore=()=>{visit++;show('restore');$('rtitle').textContent=vault?'پشتیبان‌ها':'بازیابی از پشتیبان';$('file').value=$('paste').value=$('rpw').value='';$('dlist').textContent='';say('')};
+$('rs').onclick=$('gimport').onclick=toRestore;
+$('cancel').onclick=()=>{visit++;say('');vault?home():gate()};
+/* alive() turns false if the notebook locked or the viewer left this screen meanwhile */
+const watch=()=>{const e=epoch,v=visit;return()=>e===epoch&&v===visit};
+async function restore(text,pw,alive){const r=await open_(text,pw);if(!alive())return;
+ if(!vault){const stored=ls.get(KEY);
+  if(stored){return say('این گوشی از قبل دفتر دارد. اول با گذرواژه بازش کن، بعد بازیابی کن.')}
+  vault=r.vault;notes=r.notes;if(!await persist()){vault=null;notes=[];return say('این مرورگر اجازهٔ ذخیره نمی‌دهد.')}ls.set(META,'1');idleAt=Date.now();$('rpw').value=$('paste').value='';home();return say('دفتر بازیابی شد.')}
+ const m=merge(notes,r.notes);notes=m.notes;await dirty();$('rpw').value=$('paste').value='';home();
+ say(`بازیابی شد. ${m.added.toLocaleString('fa-IR')} یادداشت تازه یا به‌روز.`+(m.conflicts?` ${m.conflicts.toLocaleString('fa-IR')} مورد تفاوت داشت و هر دو نسخه ماند.`:''))}
+$('do').onclick=()=>guard($('do'),async()=>{const alive=watch(),f=$('file').files[0];
+ if(f&&f.size>20e6)throw new Error('format');const text=($('paste').value.trim()||(f?await f.text():'')).trim();
+ if(!text)return say('فایل را انتخاب کن یا متن را جای‌گذاری کن.');
+ await restore(text,$('rpw').value,alive)});
+/* ---- Google Drive, through the viewer's own connector: only the sealed text ever leaves the page ---- */
+const SERVER='Google Drive';let drive=null;
+(async()=>{try{if(window.claude)drive=await window.claude.use('mcp')}catch(e){}
+ if(drive){$('dsave').hidden=$('dfind').hidden=false;$('bman').open=$('rman').open=false}})();
+async function dcall(tool,input,read){const go=()=>drive.callTool(SERVER,tool,input,{cache:false});
+ try{return await go()}catch(e){if(!(read&&e&&e.retryable))throw e;await new Promise(r=>setTimeout(r,Math.min(e.retryAfterMs||1500,8000)));return go()}}
+/* the download answer carries the file as base64; accept it wherever it sits, GCM verifies it afterwards */
+function findBackup(x,depth=0){
+ if(typeof x==='string'){const s=x.trim();if(s.startsWith('DAFTAR1.'))return s;
+  if(s.length>20&&/^[A-Za-z0-9+/_\-\s]+=*$/.test(s)){try{const t=dec.decode(unb(s.replace(/\s+/g,''))).trim();if(t.startsWith('DAFTAR1.'))return t}catch(e){}}return null}
+ if(x&&typeof x==='object'&&depth<6)for(const v of Object.values(x)){const r=findBackup(v,depth+1);if(r)return r}
+ return null}
+async function fetchBackup(fileId){const r=await dcall('download_file_content',{fileId},true);return findBackup(r.payload)||findBackup(r.content)}
+function driveError(e,write){const c=e&&e.code,unsure=write?' معلوم نیست انجام شد یا نه؛ پیش از تلاش دوباره در برنامهٔ Drive نگاه کن.':' دوباره امتحان کن.';
+ if(c==='needs_reauth')return 'اتصال Google Drive منقضی شده. در تنظیمات Claude، بخش Connectors، دوباره وصلش کن.';
+ if(c==='server_not_connected'||c==='server_not_found'||c==='selection_required')return 'Google Drive وصل نیست. در تنظیمات Claude، بخش Connectors، وصلش کن.';
+ if(c==='not_in_manifest'||c==='consent_required'||c==='approval_required'||c==='not_granted')return 'اجازهٔ Drive داده نشده است. دفتر را ببند، دوباره باز کن و اجازه بده.';
+ if(c==='blocked_by_policy')return 'این کار در حساب تو مجاز نیست. از راه دستی استفاده کن.';
+ if(c==='capability_disabled'||c==='capability_removed')return 'اتصال Drive در این نما کار نمی‌کند. از راه دستی استفاده کن.';
+ if(c==='tool_error')return 'Google Drive خطا داد: '+String(e.message||'').slice(0,160);
+ return 'ارتباط با Drive کامل نشد.'+unsure+(c?' ('+c+')':'')}
+let dbusy=false;
+async function withDrive(btn,write,fn){if(dbusy||busy)return;dbusy=true;btn.disabled=true;say('چند لحظه صبر کن… اگر Claude اجازه خواست، قبول کن.');
+ try{await fn()}catch(e){if(e&&e.code==='user_changed')return;
+  say(e&&e.message==='password'?'گذرواژه درست نیست، یا متن آسیب دیده است.':e&&e.message==='format'?'این فایل پشتیبانِ دفتر امن نیست یا ناقص است.':e&&e.message==='shape'?'پاسخ Drive قابل خواندن نبود. از راه دستی استفاده کن و این پیام را برای Claude بفرست.':driveError(e,write))}
+ finally{dbusy=false;btn.disabled=false}}
+$('dsave').onclick=()=>withDrive($('dsave'),true,async()=>{const e=epoch,n=sealedAt,text=$('box').value;
+ if(!text)return say('');
+ if(text.length>900000)return say('دفتر برای ذخیرهٔ مستقیم بزرگ است. از «ذخیرهٔ فایل پشتیبان» استفاده کن.');
+ const stamp=new Date().toISOString().slice(0,19).replace('T','-').replace(/:/g,'');
+ const r=await dcall('create_file',{title:`daftar-backup-${stamp}.txt`,textContent:text,contentMimeType:'text/plain',disableConversionToGoogleType:true},false);
+ /* read the new file back before calling it a backup */
+ let ok=false;const fid=r.payload&&r.payload.id;
+ if(typeof fid==='string'){try{const back=await fetchBackup(fid);ok=!!back&&back.replace(/\s+/g,'')===text}catch(x){}}
+ if(ok&&n===changes)ls.set(META,'1');
+ if(e!==epoch)return;
+ const msg=ok?'در Google Drive ذخیره شد و بازخوانی آن درست بود.':'Drive فایل را پذیرفت، ولی بازخوانی تأیید نشد. در برنامهٔ Drive نگاه کن.';
+ if(ok&&!$('backup').hidden)home();say(msg)});
+$('dfind').onclick=()=>withDrive($('dfind'),false,async()=>{const alive=watch();$('dlist').textContent='';
+ const p=(await dcall('search_files',{query:"title contains 'daftar-backup'",orderBy:'modifiedTime desc',pageSize:20,excludeContentSnippets:true},true)).payload;
+ if(!alive())return;
+ let found;if(p&&Array.isArray(p.files))found=p.files;else if(!p||(typeof p==='object'&&!Object.keys(p).some(k=>k!=='nextPageToken')))found=[];else throw new Error('shape');
+ found=found.filter(f=>f&&typeof f.id==='string'&&String(f.title||f.name||'').startsWith('daftar-backup'));
+ if(!found.length)return say('در Drive پشتیبانی با نام daftar-backup پیدا نشد.');
+ for(const f of found){const li=document.createElement('li'),b=document.createElement('button'),t=document.createElement('b'),d=document.createElement('span');
+  const when=new Date(f.modifiedTime||f.createdTime||NaN);
+  t.textContent=isNaN(when)?'پشتیبان':when.toLocaleString('fa-IR',{dateStyle:'medium',timeStyle:'short'});d.textContent=String(f.title||f.name||'');d.dir='ltr';
+  /* 93 bytes is exactly a sealed notebook with no notes */
+  if(Number(f.fileSize)===93)t.textContent+=' (دفتر خالی)';b.append(t,d);
+  b.onclick=()=>withDrive(b,false,async()=>{const live=watch(),pw=$('rpw').value;
+   if(!pw){$('rpw').focus();return say('اول گذرواژهٔ پشتیبان را بنویس.')}
+   const text=await fetchBackup(f.id);if(!live())return;if(!text)throw new Error('format');await restore(text,pw,live)});
+  li.append(b);if(vault&&!(f.capabilities&&f.capabilities.canTrash===false))li.append(trashButton(f,li));$('dlist').append(li)}
+ say('بالاترین مورد تازه‌ترین است. برای بازیابی روی آن بزن'+(vault?'، برای پاک کردن «حذف» را بزن.':'.'))});
+/* deleting: only with the notebook open, two taps, and only into the Drive bin */
+function trashButton(f,li){const x=document.createElement('button');x.className='rm';x.textContent='حذف';let armed=0,timer=0;
+ const calm=()=>{armed=0;x.textContent='حذف'};
+ x.onclick=()=>{if(!vault||dbusy||busy)return;
+  if(!armed||Date.now()-armed>6000){armed=Date.now();x.textContent='تأیید حذف';clearTimeout(timer);timer=setTimeout(calm,6000);
+   const l=$('dlist');return say((l.children.length===1?'این تنها پشتیبان این فهرست است. ':li===l.firstElementChild?'این تازه‌ترین پشتیبان است. ':'')+'اگر مطمئنی، دوباره «تأیید حذف» را بزن.')}
+  clearTimeout(timer);calm();
+  withDrive(x,true,async()=>{const e=epoch,newest=li===$('dlist').firstElementChild;
+   try{await dcall('trash_file',{fileId:f.id},false)}catch(err){if(err&&err.code==='tool_error')return say('Drive این فایل را حذف نکرد. از برنامهٔ Drive حذفش کن.');throw err}
+   if(newest)ls.set(META,'0');if(e!==epoch)return;li.remove();say('به سطل زبالهٔ Google Drive رفت.')})};
+ return x}
+/* ---- auto lock after five idle minutes, including time spent away ---- */
+const check=()=>{if(vault&&Date.now()-idleAt>IDLE){chain.then(()=>lock('برای امنیت قفل شد.'));return true}return false};
+for(const ev of ['pointerdown','keydown','input'])addEventListener(ev,()=>{if(!check())idleAt=Date.now()},true);
+document.addEventListener('visibilitychange',check);setInterval(check,15000);
+if(!window.crypto||!crypto.subtle){gate();$('enter').disabled=$('gimport').disabled=true;say('این مرورگر رمزگذاری امن را پشتیبانی نمی‌کند. صفحه را در Chrome باز کن.')}else gate();
+</script>
+<style>#pwa-box{position:fixed;z-index:50;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 8px);display:flex;gap:8px;justify-content:center;direction:rtl}
+#pwa-box button{font:600 15px system-ui,Tahoma,sans-serif;min-height:46px;padding:8px 18px;border-radius:999px;border:2px solid #fff;background:#111827;color:#fff;box-shadow:0 6px 18px #0007}</style>
+<div id="pwa-box" hidden><button id="pwa-yes">نصب روی گوشی</button><button id="pwa-no">بعداً</button></div>
+<script>(()=>{const box=document.getElementById('pwa-box');let ask=null;if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+let hide=0;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;box.hidden=false;clearTimeout(hide);hide=setTimeout(()=>{box.hidden=true},15000)});
+document.getElementById('pwa-yes').onclick=()=>{box.hidden=true;if(ask){ask.prompt();ask=null}};document.getElementById('pwa-no').onclick=()=>{box.hidden=true};
+addEventListener('appinstalled',()=>{box.hidden=true})})();</script>
+</body></html>

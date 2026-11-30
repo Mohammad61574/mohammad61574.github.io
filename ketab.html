@@ -1,0 +1,188 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; media-src blob:"><title>کتاب‌گوش</title><link rel="manifest" href="ketab.webmanifest"><link rel="icon" href="ketab-192.png"><meta name="theme-color" content="#0f3b42"><style>:root{color-scheme:light}body{margin:0}[hidden]{display:none!important}</style></head><body>
+<style>
+/* a night-time reading room: shelf of cloth-bound books, then one book on the stand with a ribbon marking the place */
+:root{--bg:#eaf0ef;--card:#fff;--ink:#12292e;--mut:#526a70;--line:#d2dedc;--gold:#85590a;--on:#fff;--bad:#9d2b1f;--font:Vazirmatn,system-ui,-apple-system,Tahoma,sans-serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c1c20;--card:#142a30;--ink:#f1ead8;--mut:#98b0b2;--line:#25434a;--gold:#dcab52;--on:#10242a;--bad:#ffa193;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0c1c20;--card:#142a30;--ink:#f1ead8;--mut:#98b0b2;--line:#25434a;--gold:#dcab52;--on:#10242a;--bad:#ffa193;color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 var(--font)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#app{max-width:480px;height:100%;margin:auto;display:flex;flex-direction:column;padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+section{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+h1{font-size:26px;margin:0;color:var(--gold)}.mut{color:var(--mut);font-size:13px;margin:0}
+.gold{background:var(--gold);color:var(--on);font-weight:700;border-radius:999px;min-height:50px;padding:8px 20px;flex:none}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;min-height:42px;padding:4px 14px;font-size:14px}
+.chip.on{border-color:var(--gold);color:var(--gold);font-weight:700}
+#shelf{list-style:none;margin:0;padding:0;flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+#shelf li{display:flex;background:var(--card);border:1px solid var(--line);border-radius:14px;flex:none;align-items:stretch}
+.open{flex:1;min-width:0;display:flex;gap:12px;align-items:center;text-align:start;padding:10px}
+.spine{width:42px;height:58px;border-radius:3px 7px 7px 3px;flex:none;border-right:5px solid #0004;box-shadow:inset 0 8px 0 -6px #e8c47a,inset 0 -8px 0 -6px #e8c47a}
+.info{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.info b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.bar{height:4px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
+.rm{color:var(--mut);padding:0 12px;font-size:13px;flex:none}.rm.arm{color:var(--bad);font-weight:700}
+.empty{margin:auto;text-align:center;color:var(--mut);max-width:260px}
+#mini{border:1px solid var(--gold);border-radius:14px;padding:10px 14px;text-align:start;background:var(--card);flex:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#cover{flex:1;min-height:120px;display:flex;justify-content:center;align-items:center;container-type:size}
+#book{position:relative;height:min(100cqh,300px);width:min(70cqw,calc(min(100cqh,300px)*.7));border-radius:6px 14px 14px 6px;border-right:10px solid #0005;box-shadow:0 14px 34px #0006;display:flex;align-items:center;justify-content:center;padding:22px;color:#f7eed8;text-align:center}
+#book::before{content:"";position:absolute;inset:10px;border:1px solid #e8c47a;outline:1px solid #e8c47a88;outline-offset:-5px;border-radius:4px 8px 8px 4px}
+#name{position:relative;font-size:clamp(14px,7cqw,22px);font-weight:700;line-height:1.6;overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+#ribbon{position:absolute;top:0;left:24px;width:16px;height:15%;background:#e0b04e;clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 9px),0 100%)}
+#part{text-align:center}
+#seek{width:100%;accent-color:var(--gold);height:34px;margin:0;direction:ltr}
+.times{display:flex;justify-content:space-between;direction:ltr;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+#ctl{display:flex;justify-content:center;align-items:center;gap:4px;direction:ltr}
+#ctl button{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:999px;flex:none}
+#ctl svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.skip{width:68px;height:68px;font-size:11px;direction:rtl;line-height:1.3}
+.step{width:40px;height:44px;color:var(--mut)}
+#ctl #play{width:76px;height:76px;background:var(--gold);color:var(--on)}
+#ctl #play svg{width:36px;height:36px;fill:currentColor;stroke:none}
+#opts{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+@media(max-width:340px){.skip{width:62px;height:62px}#ctl #play{width:68px;height:68px}.step{width:36px}}
+#msg{min-height:24px;text-align:center;font-size:13px;color:var(--gold);flex:none}
+</style>
+<div id="app" dir="rtl" lang="fa">
+<section id="lib">
+ <h1>کتاب‌گوش</h1>
+ <button id="add" class="gold">افزودن کتاب</button>
+ <p class="mut">کتابِ چندبخشی: همهٔ بخش‌هایش را با هم انتخاب کن. کتاب‌های جدا را یکی‌یکی اضافه کن.</p>
+ <ul id="shelf"></ul>
+ <button id="mini" hidden></button>
+</section>
+<section id="now" hidden>
+ <div id="top"><button id="back" class="chip">کتابخانه</button><span id="total" class="mut"></span></div>
+ <div id="cover"><div id="book"><div id="ribbon"></div><div id="name" dir="auto"></div></div></div>
+ <p id="part" class="mut"></p>
+ <div><input id="seek" type="range" min="0" max="1000" value="0" aria-label="جای پخش"><div class="times"><span id="at"></span><span id="len"></span></div></div>
+ <div id="ctl">
+  <button id="prev" class="step" aria-label="بخش قبلی"><svg viewBox="0 0 24 24"><path d="M18 6l-8 6 8 6zM6 5v14"/></svg></button>
+  <button id="bwd" class="skip" aria-label="یک دقیقه عقب"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 3v5h5"/></svg>۱ دقیقه</button>
+  <button id="play" aria-label="پخش"></button>
+  <button id="fwd" class="skip" aria-label="یک دقیقه جلو"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5"/></svg>۱ دقیقه</button>
+  <button id="next" class="step" aria-label="بخش بعدی"><svg viewBox="0 0 24 24"><path d="M6 6l8 6-8 6zM18 5v14"/></svg></button>
+ </div>
+ <div id="opts"><button id="rate" class="chip"></button><button id="sleep" class="chip"></button></div>
+</section>
+<div id="msg" role="status"></div>
+<input id="pick" type="file" multiple hidden>
+</div>
+<script>
+"use strict";
+const $=i=>document.getElementById(i);
+const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v&&typeof v==='object'?v:d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const fa=s=>String(s).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const clock=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return fa(h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`)};
+let books=ls.get('kg-books',[]);if(!Array.isArray(books))books=[];
+const places=ls.get('kg-places',{}),files=new Map();
+const say=m=>$('msg').textContent=m;
+const COLORS=['#7a2e35','#1f5c52','#2f4378','#6b4a1e','#53305f','#24566e'];
+const color=b=>COLORS[[...b.id].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,0)%COLORS.length];
+/* ---- audio files are kept inside this browser so a book opens again without choosing it ---- */
+let dbp;
+function db(){return dbp||(dbp=new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error('timeout')),5000),r=indexedDB.open('ketab-goosh',1);r.onupgradeneeded=()=>r.result.createObjectStore('files');r.onsuccess=()=>{clearTimeout(t);res(r.result)};r.onerror=()=>{clearTimeout(t);rej(r.error)}}))}
+async function idb(mode,fn){const d=await db();return new Promise((res,rej)=>{const t=d.transaction('files',mode),q=fn(t.objectStore('files'));t.oncomplete=()=>res(q&&q.result);t.onerror=t.onabort=()=>rej(t.error)})}
+const hash=s=>{let a=2166136261,b=5381;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,16777619)>>>0;b=(Math.imul(b,33)+c)>>>0}return a.toString(36)+b.toString(36)};
+/* null: the browser cannot play it; 0: length unknown */
+function probe(f){return new Promise(res=>{const a=new Audio(),u=URL.createObjectURL(f);const end=v=>{clearTimeout(t);a.onloadedmetadata=a.onerror=null;a.removeAttribute('src');a.load();URL.revokeObjectURL(u);res(v)};const t=setTimeout(()=>end(0),8000);a.preload='metadata';a.onloadedmetadata=()=>end(isFinite(a.duration)?a.duration:0);a.onerror=()=>end(null);a.src=u})}
+const saveBooks=()=>ls.set('kg-books',books);
+let wanted=null,adding=false;
+async function addFiles(list){if(adding)return;adding=true;$('add').disabled=true;
+ try{const all=[...list].sort((a,b)=>a.name.localeCompare(b.name,'fa',{numeric:true})),good=[],parts=[],bad=[];
+  for(let i=0;i<all.length;i++){say(`در حال خواندن فایل ${fa(i+1)} از ${fa(all.length)}…`);const d=await probe(all[i]);if(d===null)bad.push(all[i].name);else{good.push(all[i]);parts.push({name:all[i].name,size:all[i].size,dur:d})}}
+  if(!good.length)return say('این فایل پخش نشد. فایل صوتی مثل MP3 یا M4A انتخاب کن.');
+  const id=hash(parts.map(p=>p.name+':'+p.size).join('|'));let b=books.find(x=>x.id===id);
+  if(!b){const first=parts[0].name.replace(/\.[^.]+$/,'');
+   const title=parts.length>1?(first.replace(/[\s_\-.()\[\]0-9۰-۹]+$/,'')||first):first;b={id,title,parts};books.unshift(b);}
+  files.set(id,good);say('در حال نگه داشتن کتاب در برنامه…');
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});await idb('readwrite',s=>s.put(good,id));b.stored=true}catch(e){b.stored=false}
+  const kept=saveBooks();
+  const other=wanted&&wanted!==id;wanted=null;
+  let m=b.stored&&kept?'کتاب اضافه شد.':'کتاب اضافه شد، ولی در برنامه نماند. دفعهٔ بعد همین فایل را دوباره انتخاب کن.';
+  if(bad.length)m+=` ${fa(bad.length)} فایل پخش‌شدنی نبود.`;if(other)m='این فایل‌ها مال کتاب دیگری بودند؛ جداگانه اضافه شد.';
+  shelf();if(!other&&bad.length===0)await openBook(b,true);say(m)}
+ finally{adding=false;$('add').disabled=false}}
+$('add').onclick=()=>{wanted=null;$('pick').click()};
+$('pick').onchange=()=>{const l=[...$('pick').files];$('pick').value='';if(l.length)addFiles(l)};
+/* ---- progress ---- */
+function progress(b){const p=places[b.id];if(!p)return 0;if(p.done)return 1;
+ if(b.parts.every(x=>x.dur>0)){const all=b.parts.reduce((a,x)=>a+x.dur,0);return Math.min(1,(b.parts.slice(0,p.i).reduce((a,x)=>a+x.dur,0)+p.t)/all)}
+ const d=b.parts[p.i]&&b.parts[p.i].dur;return Math.min(1,(p.i+(d>0?p.t/d:0))/b.parts.length)}
+function shelf(){const l=$('shelf');l.textContent='';
+ if(!books.length){const li=document.createElement('p');li.className='empty';li.textContent='قفسه خالی است. «افزودن کتاب» را بزن و فایل صوتی کتاب را انتخاب کن.';l.append(li)}
+ for(const b of books){const li=document.createElement('li');
+  li.innerHTML='<button class="open"><span class="spine"></span><span class="info"><b dir="auto"></b><span class="mut"></span><span class="bar"><i></i></span></span></button><button class="rm">حذف</button>';
+  li.querySelector('.spine').style.background=color(b);li.querySelector('b').textContent=b.title;
+  const p=places[b.id],pc=Math.floor(progress(b)*100);
+  li.querySelector('.mut').textContent=(p?(p.done?'تمام شد':fa(pc)+'٪ شنیده شده'):'تازه')+(b.parts.length>1?` · ${fa(b.parts.length)} بخش`:'')+(b.stored?'':' · نیاز به انتخاب دوباره');
+  li.querySelector('i').style.width=progress(b)*100+'%';
+  li.querySelector('.open').onclick=()=>openBook(b,true);
+  const rm=li.querySelector('.rm');let t=0;rm.onclick=async()=>{if(!rm.classList.contains('arm')){rm.classList.add('arm');rm.textContent='تأیید حذف';t=setTimeout(()=>{rm.classList.remove('arm');rm.textContent='حذف'},5000);return say('کتاب از برنامه و جای پخشش پاک می‌شود. فایل اصلی گوشی دست نمی‌خورد.')}
+   clearTimeout(t);if(cur===b)unload();books=books.filter(x=>x!==b);files.delete(b.id);delete places[b.id];saveBooks();ls.set('kg-places',places);try{await idb('readwrite',s=>s.delete(b.id))}catch(e){}shelf();say('حذف شد.')};
+  l.append(li)}
+ $('mini').hidden=!cur;if(cur)$('mini').textContent=(audio.paused?'ادامه: ':'در حال پخش: ')+cur.title}
+const show=s=>{for(const x of ['lib','now'])$(x).hidden=x!==s};
+/* ---- player ---- */
+const audio=new Audio();audio.preload='auto';
+let cur=null,idx=0,url=null,pending=null,ready=false,dragging=false,sleepAt=0,sleepStep=0,lastSave=0,opening=0;
+function save(){if(!cur||!ready)return;const old=places[cur.id]||{},end=idx===cur.parts.length-1&&isFinite(audio.duration)&&audio.currentTime>=audio.duration-1;
+ places[cur.id]={i:idx,t:audio.currentTime,rate:old.rate||1,done:end};lastSave=Date.now();if(!ls.set('kg-places',places))say('جای پخش ذخیره نمی‌شود. فایل را در مرورگر دیگری باز کن.')}
+function unload(){ready=false;pending=null;cur=null;audio.pause();audio.removeAttribute('src');audio.load();if(url)URL.revokeObjectURL(url);url=null}
+/* a negative position counts back from the end of the part */
+function load(i,pos,play){ready=false;idx=i;pending={pos,play};if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(files.get(cur.id)[i]);audio.src=url;audio.load();if(play)start();draw()}
+const start=()=>{const p=audio.play();if(p)p.catch(e=>{if(e.name==='NotAllowedError')say('برای شروع، دکمهٔ پخش را بزن.')})};
+audio.onloadedmetadata=()=>{if(!pending||!cur)return;const d=audio.duration;let p=pending.pos;
+ if(isFinite(d)){if(cur.parts[idx].dur!==d){cur.parts[idx].dur=d;saveBooks()}if(p<0)p+=d;p=Math.min(p,Math.max(0,d-.3))}
+ audio.currentTime=Math.max(0,p);audio.defaultPlaybackRate=audio.playbackRate=(places[cur.id]||{}).rate||1;ready=true;const play=pending.play;pending=null;if(play&&audio.paused)start();save();draw()};
+async function openBook(b,play){const my=++opening;
+ if(cur===b){show('now');if(play&&audio.paused)start();return draw()}
+ if(!files.has(b.id)){say('در حال باز کردن…');try{const f=await idb('readonly',s=>s.get(b.id));if(f&&f.length===b.parts.length)files.set(b.id,f)}catch(e){}}
+ if(my!==opening)return;
+ if(!files.has(b.id)){wanted=b.id;say(`فایل «${b.title}» را دوباره انتخاب کن تا از همان‌جا ادامه دهد.`);$('pick').click();return}
+ save();audio.pause();cur=b;let p=places[b.id];if(!p||p.done||!(p.i<b.parts.length))p={i:0,t:0,rate:(p&&p.rate)||1};places[b.id]=p;say('');show('now');load(p.i,p.t,play)}
+function skip(delta){if(!cur||!ready)return;const d=audio.duration,t=audio.currentTime+delta,play=!audio.paused;
+ if(t<0&&idx>0)return load(idx-1,t,play);
+ if(isFinite(d)&&t>=d&&idx<cur.parts.length-1)return load(idx+1,t-d,play);
+ audio.currentTime=Math.max(0,isFinite(d)?Math.min(t,d-.3):t);save();draw()}
+const ICON={play:'<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',pause:'<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>'};
+let icon='';
+function draw(){if(!cur)return;const d=ready&&isFinite(audio.duration)?audio.duration:cur.parts[idx].dur,t=ready?audio.currentTime:Math.max(0,pending?pending.pos:0);
+ $('name').textContent=cur.title;$('book').style.background=color(cur);
+ $('part').textContent=cur.parts.length>1?`بخش ${fa(idx+1)} از ${fa(cur.parts.length)}`:'';
+ $('at').textContent=clock(t);$('len').textContent=d>0?clock(d):'…';if(!dragging)$('seek').value=d>0?t/d*1000:0;$('seek').disabled=!(ready&&d>0);
+ const pr=progress(cur);$('ribbon').style.height=(12+pr*78)+'%';$('total').textContent=fa(Math.floor(pr*100))+'٪ از کل کتاب';
+ const want=audio.paused?'play':'pause';if(icon!==want){icon=want;$('play').innerHTML=ICON[want];$('play').setAttribute('aria-label',want==='play'?'پخش':'توقف')}
+ $('prev').style.visibility=$('next').style.visibility=cur.parts.length>1?'visible':'hidden';$('prev').disabled=idx===0;$('next').disabled=idx===cur.parts.length-1;
+ $('rate').textContent='سرعت '+fa((places[cur.id]||{}).rate||1).replace('.','٫')+'×';
+ const left=sleepAt?Math.ceil((sleepAt-Date.now())/60000):0;$('sleep').textContent=sleepAt?`خواب: ${fa(Math.max(1,left))} دقیقه`:'تایمر خواب';$('sleep').classList.toggle('on',!!sleepAt)}
+function tick(){if(sleepAt&&Date.now()>=sleepAt){sleepAt=0;audio.pause();save();say('تایمر خواب تمام شد و پخش ایستاد.')}if(Date.now()-lastSave>3000&&!audio.paused)save();draw()}
+audio.ontimeupdate=tick;setInterval(()=>{if(sleepAt)tick()},1000);
+audio.onplay=()=>{draw();shelf()};audio.onpause=()=>{save();draw();shelf()};audio.onseeked=()=>{save();draw()};
+audio.onended=()=>{if(!cur||!ready)return;if(idx<cur.parts.length-1)load(idx+1,0,true);else{save();draw();say('کتاب تمام شد.')}};
+audio.onerror=()=>{if(cur&&audio.getAttribute('src'))say('این بخش پخش نشد. کتاب را حذف و دوباره اضافه کن.')};
+$('play').onclick=()=>{if(!cur)return;say('');if(!audio.paused)return audio.pause();if(ready&&audio.ended&&idx===cur.parts.length-1)return load(0,0,true);start()};
+$('bwd').onclick=()=>skip(-60);$('fwd').onclick=()=>skip(60);
+$('prev').onclick=()=>{if(cur&&idx>0)load(idx-1,0,!audio.paused)};$('next').onclick=()=>{if(cur&&idx<cur.parts.length-1)load(idx+1,0,!audio.paused)};
+$('seek').oninput=()=>{dragging=true;if(ready)$('at').textContent=clock($('seek').value/1000*audio.duration)};
+$('seek').onchange=()=>{dragging=false;if(ready&&isFinite(audio.duration)){audio.currentTime=Math.min($('seek').value/1000*audio.duration,audio.duration-.3);save()}};
+const RATES=[1,1.2,1.4,1.6,1.8,2,.8];
+$('rate').onclick=()=>{if(!cur)return;const p=places[cur.id];p.rate=RATES[(RATES.indexOf(p.rate||1)+1)%RATES.length];audio.defaultPlaybackRate=audio.playbackRate=p.rate;ls.set('kg-places',places);draw()};
+const SLEEP=[0,15,30,45,60];
+$('sleep').onclick=()=>{sleepStep=sleepAt?(sleepStep+1)%SLEEP.length:1;sleepAt=SLEEP[sleepStep]?Date.now()+SLEEP[sleepStep]*60000:0;draw()};
+$('back').onclick=()=>{say('');shelf();show('lib')};$('mini').onclick=()=>{say('');show('now');draw()};
+addEventListener('pagehide',save);document.addEventListener('visibilitychange',save);
+if('mediaSession' in navigator){const set=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}};
+ set('play',()=>start());set('pause',()=>audio.pause());set('seekbackward',()=>skip(-60));set('seekforward',()=>skip(60));set('previoustrack',()=>skip(-60));set('nexttrack',()=>skip(60));
+ audio.addEventListener('play',()=>{try{navigator.mediaSession.metadata=new MediaMetadata({title:cur.title,artist:'کتاب‌گوش'})}catch(e){}})}
+shelf();
+</script>
+<style>#pwa-box{position:fixed;z-index:50;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 8px);display:flex;gap:8px;justify-content:center;direction:rtl}
+#pwa-box button{font:600 15px system-ui,Tahoma,sans-serif;min-height:46px;padding:8px 18px;border-radius:999px;border:2px solid #fff;background:#111827;color:#fff;box-shadow:0 6px 18px #0007}</style>
+<div id="pwa-box" hidden><button id="pwa-yes">نصب روی گوشی</button><button id="pwa-no">بعداً</button></div>
+<script>(()=>{const box=document.getElementById('pwa-box');let ask=null;if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+let hide=0;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;box.hidden=false;clearTimeout(hide);hide=setTimeout(()=>{box.hidden=true},15000)});
+document.getElementById('pwa-yes').onclick=()=>{box.hidden=true;if(ask){ask.prompt();ask=null}};document.getElementById('pwa-no').onclick=()=>{box.hidden=true};
+addEventListener('appinstalled',()=>{box.hidden=true})})();</script>
+</body></html>

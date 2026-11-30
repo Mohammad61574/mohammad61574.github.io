@@ -1,0 +1,106 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'"><title>ماشین حساب</title><link rel="manifest" href="calc.webmanifest"><link rel="icon" href="calc-192.png"><meta name="theme-color" content="#3340c4"><style>:root{color-scheme:light}body{margin:0}[hidden]{display:none!important}</style></head><body>
+<style>
+/* one screen: tape (history) grows, display, then a 4x5 keypad in thumb reach */
+:root{--bg:#e9ecf2;--key:#fff;--fn:#d6dcea;--ink:#171c2b;--mut:#5a6279;--acc:#3340c4;--on:#fff;--bad:#a3261b;--font:Vazirmatn,system-ui,-apple-system,Tahoma,sans-serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10121a;--key:#222637;--fn:#313753;--ink:#eef0f8;--mut:#9aa2bd;--acc:#8d98ff;--on:#10121a;--bad:#ff9d92;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#10121a;--key:#222637;--fn:#313753;--ink:#eef0f8;--mut:#9aa2bd;--acc:#8d98ff;--on:#10121a;--bad:#ff9d92;color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font)}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#app{max-width:440px;height:100%;min-height:480px;margin:auto;display:flex;flex-direction:column;gap:8px;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header,#tools{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.small{background:none;color:var(--mut);font-size:14px;min-height:40px;padding:4px 8px;border-radius:8px}
+#tape{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;direction:ltr}
+#tape>:first-child{margin-top:auto}
+#tape button{background:none;text-align:right;color:var(--mut);font-size:15px;padding:5px 4px;overflow-wrap:anywhere;flex:none;font-variant-numeric:tabular-nums}
+#expr{direction:ltr;text-align:right;font-size:38px;line-height:1.25;min-height:48px;max-height:144px;overflow-y:auto;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#res{direction:ltr;text-align:right;font-size:22px;min-height:32px;color:var(--mut);overflow-wrap:anywhere;font-variant-numeric:tabular-nums;flex:1;min-width:0}
+#res.bad{color:var(--bad);direction:rtl;font-size:16px}
+#del{font-size:22px;min-width:64px;min-height:44px}
+#pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;direction:ltr}
+#pad button{height:clamp(48px,9vh,68px);border-radius:16px;background:var(--key);font-size:25px}
+#pad button:active{filter:brightness(.85)}
+#pad .fn{background:var(--fn)}#pad .op{background:var(--fn);color:var(--acc);font-size:30px}
+#pad .eq{background:var(--acc);color:var(--on);font-size:30px}
+</style>
+<div id="app" dir="rtl" lang="fa">
+ <header><button id="digits" class="small"></button><button id="wipe" class="small">پاک کردن تاریخچه</button></header>
+ <div id="tape" aria-label="تاریخچه"></div>
+ <div id="expr" aria-label="عبارت"></div>
+ <div id="tools"><button id="del" class="small" aria-label="حذف آخرین رقم">⌫</button><div id="res" role="status"></div></div>
+ <div id="pad"></div>
+</div>
+<script>
+"use strict";
+const $=i=>document.getElementById(i);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+/* exact decimal arithmetic: integers scaled by 10^20, so 0.1+0.2 is 0.3 and large amounts stay exact */
+const S=10n**20n,LIMIT=10n**60n*S;
+const rdiv=(a,b)=>{const neg=(a<0n)!==(b<0n);a=a<0n?-a:a;b=b<0n?-b:b;const q=(2n*a+b)/(2n*b);return neg?-q:q};
+const cap=v=>{if(v>LIMIT||v<-LIMIT)throw 'big';return v};
+function parseNum(s){const[i,f='']=s.split('.');return cap(BigInt(i||'0')*S+BigInt((f+'0'.repeat(20)).slice(0,20)))}
+function evaluate(src){const t=src.match(/\d+\.?\d*|\.\d+|[-+*/%()]/g)||[];let p=0;
+ const primary=()=>{const x=t[p++];if(x==='('){const v=expr();if(t[p]===')')p++;return v}if(x===undefined||!/[\d.]/.test(x))throw 'syntax';return parseNum(x)};
+ const unary=()=>{if(t[p]==='-'){p++;const u=unary();return{v:-u.v,pct:u.pct}}let v=primary(),pct=false;while(t[p]==='%'){p++;v=rdiv(v,100n);pct=true}return{v,pct}};
+ const term=()=>{let a=unary();while(t[p]==='*'||t[p]==='/'){const o=t[p++],b=unary();if(o==='/'&&b.v===0n)throw 'zero';a={v:cap(o==='*'?rdiv(a.v*b.v,S):rdiv(a.v*S,b.v)),pct:false}}return a};
+ /* 200+10% means 200 plus ten percent of 200, as on a phone calculator */
+ const expr=()=>{let v=term().v;while(t[p]==='+'||t[p]==='-'){const o=t[p++],b=term(),d=b.pct?rdiv(v*b.v,S):b.v;v=cap(o==='+'?v+d:v-d)}return v};
+ const v=expr();if(p!==t.length)throw 'syntax';return v}
+/* plain ascii result, rounded to 15 decimals */
+function plain(v){const r=rdiv(v,10n**5n),neg=r<0n,a=neg?-r:r,u=10n**15n,f=String(a%u).padStart(15,'0').replace(/0+$/,'');return(neg?'-':'')+(a/u)+(f?'.'+f:'')}
+let fa=store.get('calc-digits')!=='en',text='',done=false,hist=[];
+try{const h=JSON.parse(store.get('calc-history'));if(Array.isArray(h))hist=h.filter(x=>x&&typeof x.e==='string'&&typeof x.r==='string').slice(-30)}catch(e){}
+/* display: group thousands, localise digits and signs */
+function show(s){s=s.replace(/\d+(\.\d*)?/g,n=>{const[i,f]=n.split('.');return i.replace(/\B(?=(\d{3})+(?!\d))/g,',')+(f===undefined?'':'.'+f)});
+ s=s.replace(/\*/g,'×').replace(/\//g,'÷').replace(/-/g,'−');
+ return fa?s.replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]).replace(/,/g,'٬').replace(/\./g,'٫'):s}
+const MSG={zero:'تقسیم بر صفر ممکن نیست',big:'عدد بیش از اندازه بزرگ است',syntax:'عبارت ناقص است'};
+function render(error){const x=$('expr');x.textContent=show(text||'0');x.scrollTop=x.scrollHeight;const r=$('res');r.className=error?'bad':'';r.textContent='';
+ if(error){r.textContent=MSG[error]||MSG.syntax;return}
+ const body=text.replace(/[-+*/(]+$/,'');if(!done&&/[-+*/%]/.test(body.slice(1)))try{r.textContent='= '+show(plain(evaluate(body)))}catch(e){}}
+function tape(){const t=$('tape');t.textContent='';for(const h of hist){const b=document.createElement('button');b.textContent=show(h.e)+' = '+show(h.r);b.onclick=()=>{insert(h.r);render()};t.append(b)}t.scrollTop=t.scrollHeight;$('wipe').hidden=!hist.length}
+const lastNum=()=>(text.match(/[\d.]*$/)||[''])[0];
+const open=()=>(text.match(/\(/g)||[]).length-(text.match(/\)/g)||[]).length;
+/* put a whole earlier result into the expression */
+function insert(v){if(done){text='';done=false}if(lastNum())text=text.slice(0,-lastNum().length);if(/[%)]$/.test(text))text+='*';
+ const w=v.startsWith('-')&&text?'('+v+')':v;if(text.length+w.length<=200)text+=w}
+function press(k){
+ if(k==='C'){text='';done=false;return render()}
+ if(k==='back'){text=done?'':text.slice(0,-1);done=false;return render()}
+ if(k==='='){if(!text||done)return render();const body=text.replace(/[-+*/(]+$/,'');
+  try{const r=plain(evaluate(body)),e=body+')'.repeat(Math.max(0,open()));
+   if(e!==r){hist=[...hist,{e,r}].slice(-30);store.set('calc-history',JSON.stringify(hist));tape()}text=r;done=true;return render()}
+  catch(e){return render(typeof e==='string'?e:'syntax')}}
+ if(/^(\d|000|\.)$/.test(k)){if(done){text='';done=false}if(/[%)]$/.test(text))text+='*';const n=lastNum();
+  if(text.length>=200)return render();
+  if(k==='.'){if(!n.includes('.'))text+=n?'.':'0.'}
+  else if(n==='0'){if(k!=='000'&&k!=='0')text=text.slice(0,-1)+k}
+  else if(k==='000')text+=n?'000':'0';
+  else text+=k;
+  return render()}
+ done=false;if(text.length>=200)return render();
+ if(k==='()'){if(open()>0&&/[\d.%)]$/.test(text))text+=')';else text+=(/[\d.%)]$/.test(text)?'*(':'(')}
+ else if(k==='%'){if(/[\d.)]$/.test(text))text+='%'}
+ else{ /* + - * / */
+  if(!text||text.endsWith('(')){if(k==='-')text+=k}
+  else if(k==='-'&&/[*/]$/.test(text))text+=k;
+  else{const cut=text.replace(/[-+*/]+$/,'');if(cut&&!cut.endsWith('('))text=cut+k}}
+ render()}
+const KEYS=[['C','C','fn'],['()','( )','fn'],['%','%','fn'],['/','÷','op'],['7'],['8'],['9'],['*','×','op'],['4'],['5'],['6'],['-','−','op'],['1'],['2'],['3'],['+','+','op'],['000'],['0'],['.'],['=','=','eq']];
+function keys(){const p=$('pad');p.textContent='';for(const[k,l,c]of KEYS){const b=document.createElement('button');b.type='button';b.dataset.k=k;b.className=c||'';b.textContent=l||show(k).replace(/[٬,]/g,'');if(k==='000')b.textContent=fa?'۰۰۰':'000';b.onclick=()=>press(k);p.append(b)}
+ $('digits').textContent=fa?'اعداد انگلیسی':'اعداد فارسی'}
+$('del').onclick=()=>press('back');
+$('digits').onclick=()=>{fa=!fa;store.set('calc-digits',fa?'fa':'en');keys();tape();render()};
+$('wipe').onclick=()=>{hist=[];store.set('calc-history','[]');tape()};
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const m={Enter:'=',Backspace:'back',Escape:'C','(':'()',')':'()'},k=m[e.key]||(/^[\d.+\-*/%=]$/.test(e.key)?e.key:null);if(k){e.preventDefault();press(k)}});
+keys();tape();render();
+</script>
+<style>#pwa-box{position:fixed;z-index:50;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 8px);display:flex;gap:8px;justify-content:center;direction:rtl}
+#pwa-box button{font:600 15px system-ui,Tahoma,sans-serif;min-height:46px;padding:8px 18px;border-radius:999px;border:2px solid #fff;background:#111827;color:#fff;box-shadow:0 6px 18px #0007}</style>
+<div id="pwa-box" hidden><button id="pwa-yes">نصب روی گوشی</button><button id="pwa-no">بعداً</button></div>
+<script>(()=>{const box=document.getElementById('pwa-box');let ask=null;if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+let hide=0;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;box.hidden=false;clearTimeout(hide);hide=setTimeout(()=>{box.hidden=true},15000)});
+document.getElementById('pwa-yes').onclick=()=>{box.hidden=true;if(ask){ask.prompt();ask=null}};document.getElementById('pwa-no').onclick=()=>{box.hidden=true};
+addEventListener('appinstalled',()=>{box.hidden=true})})();</script>
+</body></html>
