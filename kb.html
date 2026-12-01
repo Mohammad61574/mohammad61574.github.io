@@ -1,0 +1,136 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'"><title>کیبورد من</title><link rel="manifest" href="kb.webmanifest"><link rel="icon" href="kb-192.png"><meta name="theme-color" content="#7a2f6b"><style>:root{color-scheme:light}body{margin:0}[hidden]{display:none!important}</style></head><body>
+<style>
+:root{--bg:#f2eef3;--card:#fff;--ink:#231a26;--mut:#665a6b;--line:#ddd3e0;--kb:#ded7e1;--acc:#7a2f6b;--on:#fff;--bad:#a1202b}
+@media (prefers-color-scheme:dark){:root{--bg:#151017;--card:#211925;--ink:#efe8f1;--mut:#b2a4b7;--line:#3a2e40;--kb:#0c090e;--acc:#e29ad2;--on:#2b0b24;--bad:#ff9a9f;color-scheme:dark}}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--ink);font:16px/1.9 system-ui,Tahoma,sans-serif}
+main{max-width:520px;margin:auto;padding-block:16px 40px;padding-inline:16px}
+h1{font-size:24px;margin:0}h2{font-size:18px;margin:0 0 6px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:14px}
+p{margin:6px 0}ol{padding-inline-start:22px;margin:6px 0}.mut{color:var(--mut);font-size:14px}
+button{font:700 16px system-ui,Tahoma,sans-serif;border:0;border-radius:12px;background:var(--acc);color:var(--on);padding:10px 16px;min-height:46px}
+button.soft{background:transparent;color:var(--acc);border:1px solid var(--line)}
+button:disabled{opacity:.6}
+input,textarea{width:100%;font:18px/1.8 system-ui,Tahoma,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px}
+textarea{resize:vertical}#code,#spare{direction:ltr;font:12px monospace}
+.stack{display:grid;gap:8px;margin-top:10px}.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.msg{min-height:1.9em;color:var(--acc);font-weight:700}.msg.bad{color:var(--bad)}
+#kb{direction:ltr;background:var(--kb);border-radius:14px;padding:5px;margin:8px -8px 0}
+.row{display:flex;gap:3px;margin:3px 0}
+.k{flex:1;min-width:0;height:54px;min-height:0;padding:0;border-radius:7px;background:var(--card);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;font-weight:400}
+.k b{font-weight:400;font-size:22px}.k small{font-size:12px;color:var(--acc)}
+.k.w{flex:2}.k.s{flex:5;font-size:14px}
+</style>
+<main>
+<h1>کیبورد من</h1>
+
+<div id="setup" hidden>
+<section><h2>راه‌اندازی (فقط یک بار)</h2>
+<ol><li>در Claude صفحهٔ «کیبورد من» را باز کن.</li><li>دکمهٔ «کپی کد خط من» را بزن.</li><li>برگرد اینجا و کد را در کادر زیر جای‌گذاری کن.</li><li>یک رمز تازه بساز و ذخیره کن.</li></ol>
+<textarea id="code" rows="4" placeholder="کد خط من را اینجا جای‌گذاری کن" aria-label="کد خط من" autocomplete="off" spellcheck="false"></textarea>
+<input id="new1" type="password" placeholder="رمز تازه (دست‌کم ۸ حرف)" aria-label="رمز تازه" autocomplete="new-password">
+<input id="new2" type="password" placeholder="همان رمز، دوباره" aria-label="تکرار رمز" autocomplete="new-password">
+<div class="stack"><button id="save">ذخیرهٔ رمزدار</button></div>
+<div id="smsg" class="msg" role="status"></div>
+<p class="mut">رمز را به هیچ‌کس نده. اگر فراموشش کنی، باید کد را دوباره از Claude بیاوری.</p>
+</section></div>
+
+<div id="lock" hidden>
+<section><h2>🔒 قفل است</h2>
+<input id="pw" type="password" placeholder="رمز" aria-label="رمز" autocomplete="current-password">
+<div class="stack"><button id="open">باز کردن</button><button id="forget" class="soft">رمز را فراموش کردم</button></div>
+<div id="lmsg" class="msg" role="status"></div>
+</section></div>
+
+<div id="app" hidden>
+<div class="bar"><button id="lockbtn" class="soft">🔒 قفل کن</button></div>
+<section><h2>نوشتن و خواندن</h2>
+<p class="mut">فارسی بنویسی، خط من می‌دهد. خط من بچسبانی، فارسی می‌دهد.</p>
+<textarea id="in" rows="3" dir="auto" placeholder="اینجا بنویس یا بچسبان" aria-label="متن ورودی" autocomplete="off" spellcheck="false"></textarea>
+<textarea id="out" rows="3" dir="auto" readonly aria-label="نتیجه"></textarea>
+<div class="bar"><button id="copyOut">کپی نتیجه</button><button id="clear" class="soft">پاک کردن</button></div>
+<div id="msg" class="msg" role="status"></div></section>
+<section><h2>نقشهٔ حروف</h2><div id="kb"></div></section>
+<section><h2>کدهای کیبورد</h2>
+<div class="stack"><button data-code="fa">کپی کد فارسی</button><button data-code="en">کپی کد انگلیسی</button><button data-code="man">کپی کد خط من</button></div>
+<div id="cmsg" class="msg" role="status"></div>
+<textarea id="spare" rows="4" readonly hidden aria-label="کد کیبورد"></textarea>
+<p class="mut">تایپ کردن در برنامه‌های دیگر با Unexpected Keyboard انجام می‌شود.</p></section>
+</div>
+</main>
+<script>
+(()=>{
+const FA="\u003c?xml version=\"1.0\" encoding=\"utf-8\"?>\n\u003ckeyboard name=\"کیبورد من - فارسی\" script=\"arabic\" locale_extra_keys=\"false\">\n\u003crow scale=\"12\">\n \u003ckey c=\"۱\"/>\n \u003ckey c=\"۲\"/>\n \u003ckey c=\"۳\"/>\n \u003ckey c=\"۴\"/>\n \u003ckey c=\"۵\"/>\n \u003ckey c=\"۶\"/>\n \u003ckey c=\"۷\"/>\n \u003ckey c=\"۸\"/>\n \u003ckey c=\"۹\"/>\n \u003ckey c=\"۰\"/>\n\u003c/row>\n\u003crow scale=\"12\">\n \u003ckey c=\"ض\"/>\n \u003ckey c=\"ص\"/>\n \u003ckey c=\"ث\"/>\n \u003ckey c=\"ق\"/>\n \u003ckey c=\"ف\"/>\n \u003ckey c=\"غ\"/>\n \u003ckey c=\"ع\"/>\n \u003ckey c=\"ه\"/>\n \u003ckey c=\"خ\"/>\n \u003ckey c=\"ح\"/>\n \u003ckey c=\"ج\"/>\n \u003ckey c=\"چ\"/>\n\u003c/row>\n\u003crow scale=\"12\">\n \u003ckey c=\"ش\"/>\n \u003ckey c=\"س\"/>\n \u003ckey c=\"ی\"/>\n \u003ckey c=\"ب\"/>\n \u003ckey c=\"ل\"/>\n \u003ckey c=\"ا\"/>\n \u003ckey c=\"ت\"/>\n \u003ckey c=\"ن\"/>\n \u003ckey c=\"م\"/>\n \u003ckey c=\"ک\"/>\n \u003ckey c=\"گ\"/>\n\u003c/row>\n\u003crow scale=\"12\">\n \u003ckey c=\"ظ\"/>\n \u003ckey c=\"ط\"/>\n \u003ckey c=\"ژ\"/>\n \u003ckey c=\"ز\"/>\n \u003ckey c=\"ر\"/>\n \u003ckey c=\"ذ\"/>\n \u003ckey c=\"د\"/>\n \u003ckey c=\"پ\"/>\n \u003ckey c=\"و\"/>\n \u003ckey c=\"backspace\" width=\"2\"/>\n\u003c/row>\n\u003crow scale=\"12\">\n \u003ckey c=\"switch_forward\" width=\"2\"/>\n \u003ckey c=\"آ\" nw=\"أ\" ne=\"إ\" sw=\"ئ\" se=\"ؤ\" n=\"ء\" s=\"ة\" width=\"2\"/>\n \u003ckey c=\"zwnj\" width=\"3\"/>\n \u003ckey c=\".\"/>\n \u003ckey c=\"،\"/>\n \u003ckey c=\"؟\"/>\n \u003ckey c=\"!\"/>\n\u003c/row>\n\u003c/keyboard>\n",EN="\u003c?xml version=\"1.0\" encoding=\"utf-8\"?>\n\u003ckeyboard name=\"کیبورد من - English\" script=\"latin\" locale_extra_keys=\"false\">\n\u003crow scale=\"12\">\n \u003ckey c=\"1\"/>\n \u003ckey c=\"2\"/>\n \u003ckey c=\"3\"/>\n \u003ckey c=\"4\"/>\n \u003ckey c=\"5\"/>\n \u003ckey c=\"6\"/>\n \u003ckey c=\"7\"/>\n \u003ckey c=\"8\"/>\n \u003ckey c=\"9\"/>\n \u003ckey c=\"0\"/>\n\u003c/row>\n\u003crow scale=\"12\">\n \u003ckey c=\"q\"/>\n \u003ckey c=\"w\"/>\n \u003ckey c=\"e\"/>\n \u003ckey c=\"r\"/>\n \u003ckey c=\"t\"/>\n \u003ckey c=\"y\"/>\n \u003ckey c=\"u\"/>\n \u003ckey c=\"i\"/>\n \u003ckey c=\"o\"/>\n \u003ckey c=\"p\"/>\n\u003c/row>\n\u003crow scale=\"12\">\n \u003ckey c=\"a\"/>\n \u003ckey c=\"s\"/>\n \u003ckey c=\"d\"/>\n \u003ckey c=\"f\"/>\n \u003ckey c=\"g\"/>\n \u003ckey c=\"h\"/>\n \u003ckey c=\"j\"/>\n \u003ckey c=\"k\"/>\n \u003ckey c=\"l\"/>\n\u003c/row>\n\u003crow scale=\"12\">\n \u003ckey c=\"shift\" width=\"2\"/>\n \u003ckey c=\"z\"/>\n \u003ckey c=\"x\"/>\n \u003ckey c=\"c\"/>\n \u003ckey c=\"v\"/>\n \u003ckey c=\"b\"/>\n \u003ckey c=\"n\"/>\n \u003ckey c=\"m\"/>\n \u003ckey c=\"backspace\" width=\"2\"/>\n\u003c/row>\n\u003crow scale=\"12\">\n \u003ckey c=\"switch_forward\" width=\"2\"/>\n \u003ckey c=\"'\"/>\n \u003ckey c=\"&quot;\"/>\n \u003ckey c=\"(\"/>\n \u003ckey c=\")\"/>\n \u003ckey c=\"-\"/>\n \u003ckey c=\".\"/>\n \u003ckey c=\",\"/>\n \u003ckey c=\"?\"/>\n \u003ckey c=\"!\"/>\n\u003c/row>\n\u003c/keyboard>\n";
+const KEY='kb-vault',ITER=600000,ROWS=["ضصثقفغعهخحجچ","شسیبلاتنمکگ","ظطژزرذدپو"],LETTERS=Array.from(ROWS.join('')+'آ');
+const ALIAS={'ي':'ی','ى':'ی','ك':'ک','أ':'ا','إ':'ا','ؤ':'و','ئ':'ی','ة':'ه'};
+const $=i=>document.getElementById(i);
+const store={get(){try{return localStorage.getItem(KEY)}catch(e){return null}},set(v){localStorage.setItem(KEY,v)},del(){try{localStorage.removeItem(KEY)}catch(e){}}};
+const say=(id,t,bad)=>{$(id).textContent=t;$(id).classList.toggle('bad',!!bad)};
+let MAP=null,BACK=null,XML='',busy=false,away=0,gen=0;
+function view(v){for(const s of ['setup','lock','app'])$(s).hidden=s!==v}
+function parse(text){
+  const d=new DOMParser().parseFromString(text.trim(),'application/xml');
+  if(d.getElementsByTagName('parsererror').length)return null;
+  const m={};
+  for(const k of d.getElementsByTagName('key')){const i=k.getAttribute('indication'),c=k.getAttribute('c');if(i&&c&&LETTERS.includes(i)&&Array.from(c).length===1&&!LETTERS.includes(c))m[i]=c}
+  return LETTERS.every(l=>m[l])&&new Set(Object.values(m)).size===LETTERS.length?m:null;
+}
+const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function derive(pw,salt,iter){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw.normalize('NFKC')),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:iter},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+function unlock(xml){const m=parse(xml);if(!m)throw 0;MAP=m;XML=xml;BACK=Object.fromEntries(Object.entries(m).map(([a,b])=>[b,a]));draw();view('app')}
+function lock(){gen++;MAP=BACK=null;XML='';for(const i of ['in','out','spare','pw','code','new1','new2'])$(i).value='';$('spare').hidden=true;$('kb').textContent='';
+  for(const i of ['smsg','lmsg','msg','cmsg'])say(i,'');disarm();view(store.get()?'lock':'setup')}
+$('save').onclick=async()=>{
+  if(busy)return;const code=$('code').value,a=$('new1').value,b=$('new2').value;
+  if(!parse(code))return say('smsg','این کد کامل یا درست نیست. دوباره «کپی کد خط من» را بزن و جای‌گذاری کن.',true);
+  if(Array.from(a).length<8)return say('smsg','رمز باید دست‌کم ۸ حرف باشد.',true);
+  if(a!==b)return say('smsg','دو رمز یکی نیستند.',true);
+  busy=true;$('save').disabled=true;say('smsg','در حال رمزگذاری…');
+  try{const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+    const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},await derive(a,salt,ITER),new TextEncoder().encode(code.trim()+'\n'));
+    store.set(JSON.stringify({v:1,iter:ITER,salt:b64(salt),iv:b64(iv),data:b64(data)}));
+    try{navigator.storage.persist()}catch(e){}
+    for(const i of ['code','new1','new2'])$(i).value='';say('smsg','');unlock(code.trim()+'\n');
+  }catch(e){say('smsg','ذخیره نشد. صفحه را دوباره باز کن.',true)}
+  busy=false;$('save').disabled=false};
+async function tryOpen(){
+  if(busy)return;const pw=$('pw').value;if(!pw)return say('lmsg','رمز را بنویس.',true);
+  busy=true;$('open').disabled=true;say('lmsg','در حال باز کردن…');const mine=gen;
+  try{const v=JSON.parse(store.get()),key=await derive(pw,un(v.salt),v.iter);
+    const text=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(v.iv)},key,un(v.data)));
+    if(mine===gen){$('pw').value='';say('lmsg','');unlock(text)}
+  }catch(e){say('lmsg','رمز درست نیست.',true)}
+  busy=false;$('open').disabled=false}
+$('open').onclick=tryOpen;$('pw').onkeydown=e=>{if(e.key==='Enter')tryOpen()};
+let armed=0;
+function disarm(){clearTimeout(armed);armed=0;$('forget').textContent='رمز را فراموش کردم'}
+$('forget').onclick=()=>{if(!armed){$('forget').textContent='تأیید: پاک کن و از نو بساز';say('lmsg','جدول ذخیره‌شده پاک می‌شود و باید کد را دوباره بیاوری.');armed=setTimeout(disarm,8000);return}store.del();lock()};
+$('lockbtn').onclick=lock;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(MAP&&away&&Date.now()-away>120000)lock()});
+const convert=t=>Array.from(t).some(c=>BACK[c])?Array.from(t.replace(/ : /g,' '),c=>BACK[c]||c).join(''):Array.from(t.replace(/ /g,' : '),c=>MAP[ALIAS[c]||c]||c).join('');
+const show=()=>{if(!MAP)return;$('out').value=convert($('in').value);say('msg','')};
+$('in').oninput=show;$('clear').onclick=()=>{$('in').value='';show()};
+async function copy(text,id,ok){try{await navigator.clipboard.writeText(text);say(id,ok)}catch(e){const s=$('spare');s.value=text;s.hidden=false;s.focus();s.select();say(id,'کپی خودکار نشد. متن انتخاب‌شده را دستی کپی کن.',true)}}
+$('copyOut').onclick=()=>{if($('out').value)copy($('out').value,'msg','کپی شد ✓')};
+const NAMES={fa:'فارسی',en:'انگلیسی',man:'خط من'};
+document.querySelectorAll('[data-code]').forEach(b=>b.onclick=()=>{const k=b.dataset.code;$('spare').hidden=true;copy({fa:FA,en:EN,man:XML}[k],'cmsg','کد '+NAMES[k]+' کپی شد ✓')});
+function draw(){
+  const kb=$('kb');kb.textContent='';
+  const row=()=>{const r=document.createElement('div');r.className='row';kb.append(r);return r};
+  const btn=(cls,label,fn,aria)=>{const b=document.createElement('button');b.type='button';b.className='k '+cls;b.textContent=label;b.setAttribute('aria-label',aria||label);b.onclick=fn;return b};
+  const add=s=>{const i=$('in');if(Array.from(i.value).some(c=>LETTERS.includes(c)))i.value='';i.value+=s;show()};
+  const letter=c=>{const b=btn('','',()=>add(MAP[c]),c),g=document.createElement('b'),h=document.createElement('small');g.textContent=MAP[c];h.textContent=c;b.append(g,h);return b};
+  ROWS.forEach((s,n)=>{const r=row();for(const c of s)r.append(letter(c));if(n===2)r.append(btn('w','⌫',()=>{const i=$('in');i.value=i.value.endsWith(' : ')?i.value.slice(0,-3):Array.from(i.value).slice(0,-1).join('');show()},'پاک کردن یک حرف'))});
+  const l=row();l.append(letter('آ'),btn('s','فاصله ⁚',()=>add(' : ')));for(const c of '.،؟!')l.append(btn('',c,()=>add(c)));
+}
+lock();
+})();
+</script>
+<style>#pwa-box{position:fixed;z-index:50;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 8px);display:flex;gap:8px;justify-content:center;direction:rtl}
+#pwa-box button{font:600 15px system-ui,Tahoma,sans-serif;min-height:46px;padding:8px 18px;border-radius:999px;border:2px solid #fff;background:#111827;color:#fff;box-shadow:0 6px 18px #0007}</style>
+<div id="pwa-box" hidden><button id="pwa-yes">نصب روی گوشی</button><button id="pwa-no">بعداً</button></div>
+<script>(()=>{const box=document.getElementById('pwa-box');let ask=null;if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+let hide=0;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;box.hidden=false;clearTimeout(hide);hide=setTimeout(()=>{box.hidden=true},15000)});
+document.getElementById('pwa-yes').onclick=()=>{box.hidden=true;if(ask){ask.prompt();ask=null}};document.getElementById('pwa-no').onclick=()=>{box.hidden=true};
+addEventListener('appinstalled',()=>{box.hidden=true})})();</script>
+</body></html>
