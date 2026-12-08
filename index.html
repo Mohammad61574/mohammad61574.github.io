@@ -1,7 +1,215 @@
-<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'"><title>جعبه‌ابزار من</title><link rel="icon" href="calc-192.png"><style>:root{color-scheme:light}body{margin:0}[hidden]{display:none!important}</style></head><body>
-<style>:root{--bg:#eef1f5;--ink:#17202e;--mut:#5b6678}@media(prefers-color-scheme:dark){:root{--bg:#10141c;--ink:#e9edf5;--mut:#9aa5b8;color-scheme:dark}}
-body{background:var(--bg);color:var(--ink);font:16px/1.8 system-ui,Tahoma,sans-serif}main{max-width:420px;margin:auto;padding-block:28px;padding-inline:20px;text-align:center}
-nav{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:28px 0}a{color:inherit;text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:8px}img{border-radius:22px}p{color:var(--mut)}</style>
-<main><h1>جعبه‌ابزار من</h1><p id="ready">در حال آماده‌سازی برای کار بدون اینترنت…</p><nav><a href="calc.html"><img src="calc-192.png" alt="" width="84" height="84"><span>ماشین حساب</span></a><a href="ketab.html"><img src="ketab-192.png" alt="" width="84" height="84"><span>کتاب‌گوش</span></a><a href="varagh.html"><img src="varagh-192.png" alt="" width="84" height="84"><span>ورق‌خوان</span></a><a href="daftar.html"><img src="daftar-192.png" alt="" width="84" height="84"><span>دفتر امن</span></a><a href="kb.html"><img src="kb-192.png" alt="" width="84" height="84"><span>کیبورد من</span></a></nav><p>هر برنامه را باز کن و «نصب روی گوشی» را بزن.</p></main>
-<script>const r=document.getElementById('ready');if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>r.textContent='آمادهٔ کار بدون اینترنت ✓').catch(()=>r.textContent='آماده‌سازی انجام نشد. با اینترنت صفحه را دوباره باز کن.')}else r.textContent='این مرورگر کار بدون اینترنت را پشتیبانی نمی‌کند.'</script>
-</body></html>
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<script src="https://accounts.google.com/gsi/client" async></script>
+<title>𐩮𐩢𐩼</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+:root{color-scheme:light;--bg:#f8f4e9;--card:#fffdf6;--ink:#12110e;--mute:#6b675c;--line:#e3ddcb;--accent:#14130f;--on:#f8f4e9;--bad:#a3352b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#000000;--card:#0e0e0d;--ink:#f7f3e9;--mute:#aaa69c;--line:#2b2a27;--accent:#f4efe1;--on:#000000;--bad:#e8968c}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#000000;--card:#0e0e0d;--ink:#f7f3e9;--mute:#aaa69c;--line:#2b2a27;--accent:#f4efe1;--on:#000000;--bad:#e8968c}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:Vazirmatn,system-ui,sans-serif}
+main{box-sizing:border-box;height:100%;max-width:560px;margin:auto;display:flex;flex-direction:column;padding-block:16px;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+section{display:flex;flex-direction:column;gap:14px;flex:1;min-height:0}
+h1{margin:0;font-size:24px;font-weight:700}p{margin:0;color:var(--mute);font-size:13px;line-height:2}
+button,input,textarea{font:inherit;color:inherit;box-sizing:border-box}
+button{background:none;border:0;padding:10px 12px;border-radius:12px;cursor:pointer;color:var(--accent);font-weight:500}
+button.main{background:var(--accent);color:var(--on);padding:14px}button:disabled{opacity:.45}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 14px;font-size:16px;width:100%}
+.head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#lock,#signin{justify-content:center}
+#who{text-align:center}
+#list{position:relative;isolation:isolate}
+.mark{position:absolute;z-index:-1;top:50%;left:50%;transform:translate(-50%,-50%);width:min(85%,340px);height:auto;aspect-ratio:1;color:var(--ink);opacity:.09;pointer-events:none}
+#new{align-self:flex-end;width:60px;height:60px;flex:none;border-radius:50%;padding:0;display:grid;place-items:center}
+#items{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:140px;align-content:start;gap:10px}
+#items>p{grid-column:1/-1}
+.head span{display:flex;align-items:center;gap:6px}
+#done{width:48px;height:48px;border-radius:50%;padding:0;display:grid;place-items:center}
+.item{background:var(--card);border:1px solid var(--line);color:var(--ink);text-align:right;padding:14px 16px;flex:none}
+.item{display:flex;flex-direction:column;align-items:stretch;gap:6px;overflow:hidden;min-width:0}
+.item b,.item span,.item small{overflow:hidden;overflow-wrap:anywhere}
+.item b{white-space:nowrap;text-overflow:ellipsis;flex:none}
+.item span{flex:1;min-height:0}
+.item small{color:var(--mute);font-size:11px;flex:none}
+.item span{color:var(--mute);font-size:12px;font-weight:400;line-height:1.8;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}
+#title{border:0;background:none;font-size:21px;font-weight:700;padding:4px 0;border-bottom:1px solid var(--line);border-radius:0}
+#body{flex:1;min-height:160px;background:none;border:0;resize:none;font-size:18px;line-height:2.1;width:100%;outline:0}
+.box{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:12px;flex:none}
+#backup{overflow:auto}
+#msg{min-height:26px;text-align:center}#del{color:var(--bad)}
+</style>
+</head>
+<body>
+<main dir="rtl" lang="fa">
+<section id="signin">
+ <h1>𐩮𐩢𐩼</h1>
+ <p>خاطراتت به شکل رمزشده در Google Drive حسابی که انتخاب می‌کنی ذخیره می‌شود.</p>
+ <input id="cid" dir="ltr" placeholder="Client ID" aria-label="Client ID" autocomplete="off">
+ <button class="main" id="login">ورود با گوگل و انتخاب حساب</button>
+</section>
+<section id="lock" hidden>
+ <h1>𐩮𐩢𐩼</h1><p id="who" dir="ltr"></p><p id="hint"></p>
+ <input id="pw" type="password" placeholder="گذرواژه" aria-label="گذرواژه" autocomplete="off">
+ <input id="pw2" type="password" placeholder="تکرار گذرواژه" aria-label="تکرار گذرواژه" autocomplete="off" hidden>
+ <button class="main" id="open" disabled>باز کردن</button>
+ <button id="switch">انتخاب حساب گوگل دیگر</button>
+ <p>رمزگذاری سرتاسری: متن پیش از ارسال روی گوشی تو رمز می‌شود. اگر گذرواژه را فراموش کنی، برگرداندن یادداشت‌ها ممکن نیست.</p>
+</section>
+<section id="list" hidden>
+ <svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1.8l8.7 3.3v6.2c0 5.4-3.6 9.3-8.7 10.9-5.1-1.6-8.7-5.5-8.7-10.9V5.1z"/><path d="M9.1 11V9.2a2.9 2.9 0 015.8 0V11"/><rect x="7.6" y="11" width="8.8" height="6.4" rx="1.6" fill="currentColor"/><circle cx="12" cy="13.7" r=".9" fill="var(--bg)" stroke="none"/><path d="M12 14v1.700" stroke="var(--bg)"/></svg>
+ <div class="head"><h1>𐩮𐩢𐩼</h1><span><button id="bk" aria-label="پشتیبان" title="پشتیبان"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg></button><button id="find" aria-label="جستجو" title="جستجو" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg></button><button id="close" aria-label="قفل کردن" title="قفل کردن"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1.8l8.7 3.3v6.2c0 5.400-3.600 9.300-8.700 10.900-5.100-1.600-8.700-5.500-8.700-10.900V5.100z"/><path d="M9.1 11V9.2a2.9 2.9 0 015.8 0V11"/><rect x="7.6" y="11" width="8.8" height="6.4" rx="1.6" fill="currentColor"/><path d="M12 13.3v1.8" stroke="var(--bg)"/></svg></button></span></div>
+ <input id="q" type="search" placeholder="جستجو" aria-label="جستجو" hidden>
+ <div id="items"></div>
+ <button class="main" id="new" aria-label="یادداشت تازه" title="یادداشت تازه"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+</section>
+<section id="edit" hidden>
+ <div class="head"><button id="back">بازگشت</button><span><button id="del">حذف</button><button class="main" id="done" aria-label="ذخیره" title="ذخیره"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></span></div>
+ <input id="title" placeholder="عنوان" aria-label="عنوان" dir="auto">
+ <textarea id="body" placeholder="بنویس…" aria-label="متن" dir="auto"></textarea>
+</section>
+<section id="backup" hidden>
+ <div class="head"><h1>پشتیبان</h1><button id="bkback">بازگشت</button></div>
+ <button class="main" id="export">کپی پشتیبان رمزشده</button>
+ <textarea class="box" id="out" rows="3" dir="ltr" readonly hidden aria-label="متن پشتیبان"></textarea>
+ <p>ذخیره در Drive خودکار است. این بخش برای انتقال خاطرات از نسخهٔ قبلی است.</p>
+ <textarea class="box" id="in" rows="4" dir="ltr" placeholder="متن پشتیبان را اینجا بچسبان" aria-label="بازگرداندن پشتیبان"></textarea>
+ <input id="bkpw" type="password" placeholder="گذرواژهٔ همان پشتیبان" aria-label="گذرواژهٔ پشتیبان" autocomplete="off">
+ <button id="import">بازگرداندن</button>
+</section>
+<button class="main" id="again" hidden>اتصال دوباره به گوگل</button>
+<p id="msg" role="status"></p>
+</main>
+<script>
+const $=i=>document.getElementById(i),enc=new TextEncoder(),dec=new TextDecoder();
+const b64=u=>{let s='';new Uint8Array(u).forEach(c=>s+=String.fromCharCode(c));return btoa(s)},un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+let partCol,stored=new Map(),metaRef,col,meta,key=null,notes=new Map(),cur=null,dirty=new Set(),queue=Promise.resolve(),timer,hideTimer,armed=false;
+const say=m=>$('msg').textContent=m;
+const show=n=>['signin','lock','list','edit','backup'].forEach(i=>$(i).hidden=i!==n);
+async function derive(pw,salt){const m=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function seal(k,obj){const iv=crypto.getRandomValues(new Uint8Array(12));return{iv:b64(iv),c:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,enc.encode(JSON.stringify(obj))))}}
+const unseal=async(k,d)=>JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(d.iv)},k,un(d.c))));
+const SIZE=1e12,pid=(id,ver,i)=>id+'_'+ver+'_'+i;
+async function drop(id,p){if(p)for(let i=1;i<p.n;i++)await partCol.doc(pid(id,p.ver,i)).delete()}
+async function put(id,note){const box=await seal(key,note),n=Math.max(1,Math.ceil(box.c.length/SIZE)),ver=Date.now().toString(36),prev=stored.get(id);
+ try{for(let i=1;i<n;i++)await partCol.doc(pid(id,ver,i)).set({c:box.c.slice(i*SIZE,(i+1)*SIZE)});
+  await col.doc(id).set({iv:box.iv,c:box.c.slice(0,SIZE),n,ver})}
+ catch(e){try{await drop(id,{n,ver})}catch(x){}throw e}
+ stored.set(id,{n,ver});try{await drop(id,prev)}catch(x){}}
+async function take(k,id,d){let c=d.c;for(let i=1;i<(d.n||1);i++){const s=await partCol.doc(pid(id,d.ver,i)).get();c+=s.data().c}
+ const note=await unseal(k,{iv:d.iv,c});stored.set(id,{n:d.n||1,ver:d.ver});return note}
+function old(){return null}
+function screen(){const first=!meta&&!old();$('pw2').hidden=!first;$('hint').textContent=first?'یک گذرواژهٔ دست‌کم ۸ حرفی بساز.':'گذرواژه‌ات را وارد کن.'}
+async function readMeta(){const s=await metaRef.get();meta=s.exists?s.data():null}
+const SCOPE='https://www.googleapis.com/auth/drive.appdata email',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files';
+let token=null,expires=0,email='',files=new Map(),client=null;
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+async function api(url,opt={}){const lost=()=>{token=null;$('again').hidden=false;return{code:'auth'}};
+ if(!token||Date.now()>expires)throw lost();
+ const r=await fetch(url,{...opt,headers:{...opt.headers,Authorization:'Bearer '+token}});
+ if(r.status===401)throw lost();
+ if(!r.ok){const t=await r.text();throw{code:t.includes('storageQuota')?'quota_exceeded':'http',status:r.status}}
+ return r}
+async function index(){const m=new Map();let page='';
+ do{const j=await(await api(API+'?spaces=appDataFolder&pageSize=1000&orderBy=createdTime&fields=nextPageToken,files(id,name)'+(page?'&pageToken='+page:''))).json();
+  j.files.forEach(f=>{if(!m.has(f.name))m.set(f.name,f.id)});page=j.nextPageToken||''}while(page);files=m}
+async function read(name){return(await api(API+'/'+files.get(name)+'?alt=media')).json()}
+async function write(name,data){const body=JSON.stringify(data),id=files.get(name);
+ if(id){await api(UP+'/'+id+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body});return}
+ const b='ramz'+Date.now(),part=x=>'--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+x+'\r\n';
+ const r=await api(UP+'?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:part(JSON.stringify({name,parents:['appDataFolder']}))+part(body)+'--'+b+'--'});
+ files.set(name,(await r.json()).id)}
+async function remove(name){const id=files.get(name);if(!id)return;await api(API+'/'+id,{method:'DELETE'});files.delete(name)}
+metaRef={get:async()=>{await index();if(!files.has('meta.json'))return{exists:false};const d=await read('meta.json');return{exists:true,data:()=>d}},set:d=>write('meta.json',d)};
+col={doc:id=>({set:d=>write('n_'+id+'.json',d),delete:()=>remove('n_'+id+'.json')}),
+ get:async()=>{const docs=[];for(const name of files.keys()){if(!name.startsWith('n_'))continue;const d=await read(name);docs.push({id:name.slice(2,-5),data:()=>d})}return{docs}}};
+// encrypted copy kept on the phone only until Google Drive has it
+const pkey=id=>'pend:'+email+':'+id;
+async function stash(id){const n=notes.get(id);if(!n||!key)return;const box=await seal(key,n);if(notes.get(id)===n)ls.set(pkey(id),JSON.stringify(box))}
+async function recover(k,all){const pre='pend:'+email+':';let keys=[];try{keys=Object.keys(localStorage).filter(x=>x.startsWith(pre))}catch(e){}
+ for(const x of keys){try{const n=await unseal(k,JSON.parse(ls.get(x))),id=x.slice(pre.length),have=all.get(id);
+  if(!have||n.ts>have.ts){all.set(id,n);dirty.add(id)}else ls.del(x)}catch(e){}}}
+function signIn(choose){const cid=($('cid').value||ls.get('cid')||'').trim();
+ if(!cid.endsWith('.apps.googleusercontent.com')){say('Client ID را کامل وارد کن.');return}
+ if(!window.google){say('گوگل بارگذاری نشد. اینترنت را بررسی کن و صفحه را دوباره باز کن.');return}
+ ls.set('cid',cid);
+ client=google.accounts.oauth2.initTokenClient({client_id:cid,scope:SCOPE,callback:signedIn,error_callback:()=>{$('cid').hidden=false;say('ورود کامل نشد. Client ID را بررسی کن و دوباره تلاش کن.')}});
+ client.requestAccessToken(choose?{prompt:'select_account'}:{prompt:'',login_hint:email})}
+async function signedIn(res){
+ if(res.error||!google.accounts.oauth2.hasGrantedAllScopes(res,'https://www.googleapis.com/auth/drive.appdata')){say('اجازهٔ دسترسی به Drive داده نشد. دوباره وارد شو و تیک آن را بزن.');return}
+ token=res.access_token;expires=Date.now()+(res.expires_in-60)*1000;
+ try{const who=(await(await api('https://www.googleapis.com/oauth2/v3/userinfo')).json()).email;
+  if(key&&who!==email){say('برای ادامه همان حساب '+email+' را انتخاب کن.');token=null;return}
+  email=who;$('again').hidden=true;
+  if(key){flush();return}
+  $('who').textContent=email;show('lock');$('open').disabled=true;say('در حال اتصال به Drive…');await readMeta();$('open').disabled=false;screen();say('')}
+ catch(e){say('اتصال به Google Drive برقرار نشد. دوباره تلاش کن.')}}
+function start(){$('cid').value=ls.get('cid')||'';$('cid').hidden=!!ls.get('cid')}
+$('login').onclick=()=>signIn(true);
+$('switch').onclick=()=>{meta=null;token=null;email='';files=new Map();stored=new Map();$('pw').value=$('pw2').value='';show('signin');signIn(true)};
+$('again').onclick=()=>signIn(false);
+addEventListener('online',()=>{if(key&&dirty.size)flush()});
+$('open').onclick=async()=>{const pw=$('pw').value;$('open').disabled=true;say('کمی صبر کن…');
+ try{await readMeta();let k,first=null;
+  if(meta){k=await derive(pw,un(meta.salt));try{await unseal(k,meta)}catch(e){throw 'pw'}}
+  else{let salt;const o=old();
+   if(o){const[s,iv,c]=o.split('.');salt=un(s);k=await derive(pw,salt);try{first=dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(iv)},k,un(c)))}catch(e){throw 'pw'}}
+   else{if(pw.length<8)throw 'short';if(pw!==$('pw2').value)throw 'match';salt=crypto.getRandomValues(new Uint8Array(16));k=await derive(pw,salt)}
+   if(first)await col.doc('first').set(await seal(k,{title:'یادداشت قبلی',body:first,ts:Date.now()}));
+   const m={salt:b64(salt),...await seal(k,'ok')};await metaRef.set(m);meta=m}
+  const snap=await col.get();const all=new Map();let broken=0;
+  for(const d of snap.docs){try{all.set(d.id,await take(k,d.id,d.data()))}catch(e){broken++}}
+  try{localStorage.removeItem('ramz-note')}catch(e){}
+  await recover(k,all);key=k;notes=all;if(dirty.size)setTimeout(flush,0);$('pw').value=$('pw2').value='';render();show('list');say(broken?'بعضی یادداشت‌ها خوانده نشدند.':'')}
+ catch(e){say(e==='pw'?'گذرواژه درست نیست.':e==='short'?'گذرواژه کوتاه است.':e==='match'?'دو گذرواژه یکی نیستند.':'خطا در اتصال. دوباره تلاش کن.')}
+ $('open').disabled=false};
+$('pw').onkeydown=$('pw2').onkeydown=e=>{if(e.key==='Enter'&&!$('open').disabled)$('open').click()};
+function render(){const q=$('q').value.trim(),box=$('items');box.textContent='';
+ const rows=[...notes].filter(([,n])=>(n.title+n.body).includes(q)).sort((a,b)=>b[1].ts-a[1].ts);
+ for(const[id,n]of rows){const b=document.createElement('button');b.className='item';b.dir='rtl';const t=document.createElement('b'),s=document.createElement('span'),d=document.createElement('small');
+  t.textContent=n.title||n.body.slice(0,40)||'بدون عنوان';s.textContent=n.body.slice(0,120);d.textContent=new Date(n.ts).toLocaleDateString('fa-IR');b.append(t,s,d);b.onclick=()=>edit(id);box.append(b)}
+ if(!rows.length){const p=document.createElement('p');p.textContent=q?'چیزی پیدا نشد.':'هنوز یادداشتی نداری. دکمهٔ + را بزن.';box.append(p)}}
+function edit(id){cur=id;const n=notes.get(id);$('title').value=n.title;$('body').value=n.body;disarm();show('edit')}
+function flush(){clearTimeout(timer);queue=queue.then(async()=>{for(const id of [...dirty]){const n=notes.get(id);dirty.delete(id);if(!n||!key)continue;
+  try{await put(id,n);if(notes.get(id)===n)ls.del(pkey(id));say('در Google Drive ذخیره شد ✓')}catch(e){if(e&&e.code==='quota_exceeded'){dirty.add(id);say('فضای Google Drive پر شده است.');break}if(e&&e.code==='auth'){dirty.add(id);say('برای ذخیره در Drive دکمهٔ «اتصال دوباره» را بزن.');break}dirty.add(id);say('هنوز ذخیره نشده. دوباره تلاش می‌شود…');timer=setTimeout(flush,8000);break}}});return queue}
+function changed(){notes.set(cur,{title:$('title').value,body:$('body').value,ts:Date.now()});dirty.add(cur);stash(cur);say('در حال ذخیره…');clearTimeout(timer);timer=setTimeout(flush,900)}
+$('title').oninput=$('body').oninput=changed;
+$('new').onclick=()=>{const id=crypto.randomUUID();notes.set(id,{title:today(),body:'',ts:Date.now()});edit(id);say('')};
+$('done').onclick=async()=>{const n=notes.get(cur);if(!stored.has(cur)&&!dirty.has(cur)){say('هنوز چیزی ننوشته‌ای.');return}
+ $('done').disabled=true;say('در حال ذخیره…');await flush();$('done').disabled=false;if(dirty.size)return;render();show('list');say('در Google Drive ذخیره شد ✓')};
+$('back').onclick=()=>{const n=notes.get(cur);if(!stored.has(cur)&&!dirty.has(cur))notes.delete(cur);render();show('list');flush()};
+function today(){const p={};new Intl.DateTimeFormat('fa-IR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);return p.weekday+' '+p.day+' '+p.month+' '+p.year}
+function disarm(){armed=false;$('del').textContent='حذف'}
+$('del').onclick=async()=>{if(!armed){armed=true;$('del').textContent='برای حذف دوباره بزن';return}const id=cur;dirty.delete(id);
+ try{await flush();await col.doc(id).delete();ls.del(pkey(id));try{await drop(id,stored.get(id))}catch(x){}stored.delete(id);notes.delete(id);render();show('list');say('حذف شد.')}catch(e){say('حذف نشد. دوباره تلاش کن.')}disarm()};
+$('q').oninput=render;
+function search(on){$('q').hidden=!on;$('find').setAttribute('aria-expanded',on);if(on)$('q').focus();else{$('q').value='';render()}}
+$('find').onclick=()=>search($('q').hidden);
+async function lock(){if(!key)return;await flush();dirty.clear();$('again').hidden=true;key=null;notes=new Map();$('title').value=$('body').value=$('q').value='';$('items').textContent='';$('in').value=$('out').value=$('bkpw').value='';$('out').hidden=true;$('q').hidden=true;$('find').setAttribute('aria-expanded',false);screen();show('lock');say('')}
+$('close').onclick=lock;
+$('bk').onclick=()=>{say('');show('backup')};
+$('bkback').onclick=()=>{$('in').value=$('out').value=$('bkpw').value='';$('out').hidden=true;say('');render();show('list')};
+$('export').onclick=async()=>{await flush();const text=JSON.stringify({app:'ramz1',salt:meta.salt,...await seal(key,[...notes].filter(([id])=>stored.has(id)))});
+ $('out').value=text;$('out').hidden=false;
+ try{await navigator.clipboard.writeText(text);say('پشتیبان کپی شد.')}catch(e){$('out').select();say('متن انتخاب‌شده را کپی کن.')}};
+$('import').onclick=async()=>{let list;$('import').disabled=true;say('کمی صبر کن…');
+ try{const b=JSON.parse($('in').value.trim());if(b.app!=='ramz1')throw 0;list=await unseal(await derive($('bkpw').value,un(b.salt)),b)}
+ catch(e){say('متن پشتیبان یا گذرواژه درست نیست.');$('import').disabled=false;return}
+ let count=0;for(const[id,n]of list){const mine=notes.get(id);if(mine&&mine.ts>=n.ts)continue;notes.set(id,n);dirty.add(id);count++}
+ await flush();$('import').disabled=false;$('in').value=$('bkpw').value='';
+ if(!dirty.size)say(count.toLocaleString('fa')+' یادداشت بازگردانده شد.')};
+document.addEventListener('visibilitychange',()=>{clearTimeout(hideTimer);if(document.hidden){flush();hideTimer=setTimeout(lock,60000)}});
+start();
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
+</body>
+</html>
